@@ -80,7 +80,7 @@ Non-functional: RLS on every table · timer computed from timestamps, never by c
 3. In Pomodoro, each completed focus block is one session; an interrupted block saves the focus time actually done.
 4. Breaks never count as recorded time.
 5. Deleting a category sets its sessions' `category_id` to `null`; sessions are never deleted with it.
-6. Days and weeks are computed in the user's time zone (`user_settings.timezone`); weeks start on **Monday**.
+6. Days and weeks are computed in the user's time zone (`user_settings.timezone`, saved from the browser at sign-up, default `Europe/Madrid`); weeks start on **Monday**.
 7. Sessions shorter than 1 minute are discarded and not saved.
 
 ## Backlog
