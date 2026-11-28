@@ -85,32 +85,37 @@ Non-functional: RLS on every table · timer computed from timestamps, never by c
 
 ## Backlog
 
+The backlog lives in **GitHub**: one issue per epic, tracked on the [Tymiqo project board](https://github.com/users/Azfe/projects/5) (Todo → In Progress → Done). Each issue lists its requirements as a checklist. Read the current state with `gh issue list --label epic --state all` and `gh issue view <number>`; the issues are the source of truth for what is done.
+
 Work epic by epic, in this order. E1 blocks everything with data; E2 and the settings table must exist before E3/E4; E3/E4 block E5–E7. If time runs short, cut in this order: RF-20, RF-08, RF-19, RF-15, RF-12, RF-11, RF-16 + RF-09. Musts are never cut.
 
-| Epic | Scope | Requirements | Status |
-| --- | --- | --- | --- |
-| E0. Setup and agents | Next.js, Supabase schema + RLS, Vercel, agent files | Test requirements | Done |
-| E1. Authentication | Sign up, log in, log out, protected routes | RF-01 – RF-03 | To do |
-| E2. Categories | Category CRUD with colour | RF-04, RF-05 | To do |
-| E3. Stopwatch | Start, pause, resume, stop, save, restore on reload | RF-06 – RF-09 | To do |
-| E4. Pomodoro | Focus/break cycles, settings, notices | RF-10 – RF-13 | To do |
-| E5. History | List, filters, delete | RF-14 – RF-16 | To do |
-| E6. Statistics | Totals, 7-day chart, split by category, streak | RF-17 – RF-20 | To do |
-| E7. Goals | Daily/weekly goal and progress | RF-21, RF-22 | To do |
-| E8. Quality and delivery | Final checks, README, incognito review | Test requirements | To do |
-
-Update the **Status** column when an epic is finished.
+| Epic | Issue | Scope | Requirements | Branch |
+| --- | --- | --- | --- | --- |
+| E0. Setup and agents | #2 | Next.js, Supabase schema + RLS, Vercel, agent files | Test requirements | — (done) |
+| E1. Authentication | #3 | Sign up, log in, log out, protected routes | RF-01 – RF-03 | `feat/auth` |
+| E2. Categories | #4 | Category CRUD with colour | RF-04, RF-05 | `feat/categories` |
+| E3. Stopwatch | #5 | Start, pause, resume, stop, save, restore on reload | RF-06 – RF-09 | `feat/stopwatch` |
+| E4. Pomodoro | #6 | Focus/break cycles, settings, notices | RF-10 – RF-13 | `feat/pomodoro` |
+| E5. History | #7 | List, filters, delete | RF-14 – RF-16 | `feat/history` |
+| E6. Statistics | #8 | Totals, 7-day chart, split by category, streak | RF-17 – RF-20 | `feat/stats` |
+| E7. Goals | #9 | Daily/weekly goal and progress | RF-21, RF-22 | `feat/goals` |
+| E8. Quality and delivery | #10 | Final checks, README, incognito review | Test requirements | `chore/delivery` |
 
 ## Workflow
 
+When starting an epic: create its branch from an up-to-date `main` and move its card to **In Progress** on the project board.
+
 For every task:
 
-1. **Pick** the next task from the backlog. Keep it small: one requirement or one coherent slice of an epic.
+1. **Pick** the next unchecked requirement from the epic's issue. Keep it small: one requirement or one coherent slice of an epic.
 2. **Brief Develop.** Delegate to the `develop` subagent with: the requirement IDs, their acceptance criteria, the relevant business rules, the files or screens involved and anything decided in earlier tasks. The subagent does not see this conversation, so the brief must be self-contained.
 3. **Review with Testing.** Delegate to the `testing` subagent with the same requirement IDs and acceptance criteria, plus the list of files Develop changed. Testing does not edit code.
 4. **Loop.** If Testing returns failures, send the exact list back to `develop` to fix, then run `testing` again. Repeat until Testing answers `APPROVED`.
 5. **Commit.** Only after `APPROVED`: one Conventional Commit in English (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `style:`, `refactor:`), describing the task. Never commit with a failing `npm run check` or `npm run build`.
-6. **Report** to the user: what was done, Testing's verdict and the commit message.
+6. **Track.** Tick the requirement in the epic's issue (`gh issue edit` on the body checklist).
+7. **Report** to the user: what was done, Testing's verdict and the commit message.
+
+When the epic is complete: push the branch and open a pull request to `main` (`gh pr create`) whose title is a Conventional Commit and whose body summarises the requirements covered, Testing's verdict and ends with `Closes #<issue>`. Merging it closes the issue and moves the card to **Done**. The user reviews and merges the pull request; never merge it yourself.
 
 Ask the user before: changing the database schema, adding a dependency that is not in the stack, cutting scope, or anything that touches Supabase or Vercel settings.
 
@@ -119,4 +124,4 @@ Ask the user before: changing the database schema, adding a dependency that is n
 - Database changes only through a **new** migration; never edit an applied migration. Then `npx supabase db push --remote` and `npm run db:types`.
 - Only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are used. Never use or ask for the `service_role` / `sb_secret_` key.
 - `.env.local` is never committed; `.env.example` holds names only.
-- Work on a short-lived branch per epic (`feat/auth`, `feat/timer`…) and merge into `main`, which must always be deployable.
+- Work on a short-lived branch per epic (see the backlog table) and merge into `main` through a pull request. `main` must always be deployable.
