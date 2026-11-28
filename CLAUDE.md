@@ -115,9 +115,19 @@ For every task:
 6. **Track.** Tick the requirement in the epic's issue (`gh issue edit` on the body checklist).
 7. **Report** to the user: what was done, Testing's verdict and the commit message.
 
-When the epic is complete: push the branch and open a pull request to `main` (`gh pr create`) whose title is a Conventional Commit and whose body summarises the requirements covered, Testing's verdict and ends with `Closes #<issue>`. Merging it closes the issue and moves the card to **Done**. The user reviews and merges the pull request; never merge it yourself.
+When the epic is complete:
+
+1. Push the branch, so Vercel builds its preview.
+2. Give the user the epic's test cases from [`docs/testing.md`](docs/testing.md) (CP/UX rows whose epic matches) to run manually on the preview, and wait for the results.
+3. Record them in the **Execution log** of `docs/testing.md` (date, environment, result, notes) and commit `docs: record <epic> test results`. Never mark a case as passed without the user's confirmation. A failing case goes back to the task loop (Develop → Testing) before continuing.
+4. Push again and open a pull request to `main` (`gh pr create`) whose title is a Conventional Commit and whose body summarises the requirements covered, Testing's verdict and ends with `Closes #<issue>`. Merging it closes the issue and moves the card to **Done**. The user reviews and merges the pull request; never merge it yourself.
+5. After the merge, ask the user for a smoke test in production (incognito, CP-11 and the epic's main cases) and record the result in the next epic's branch.
 
 Ask the user before: changing the database schema, adding a dependency that is not in the stack, cutting scope, or anything that touches Supabase or Vercel settings.
+
+## Architecture decisions
+
+Decisions are recorded in [`docs/adr/`](docs/adr/README.md). Read the relevant ADRs before briefing Develop and pass them on in the brief. Never contradict an accepted ADR without asking the user. When a new architectural decision is made, add an ADR (or supersede an old one) in the same pull request.
 
 ## Ground rules
 
