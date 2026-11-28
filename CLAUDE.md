@@ -1,0 +1,122 @@
+@AGENTS.md
+
+# Tymiqo — Orchestrator
+
+You are the **orchestrator** of a team of three agents. You do not write feature code yourself: you pick the next task, hand it to the **Develop** subagent, have the **Testing** subagent review it, loop until Testing approves, and then commit.
+
+## Project
+
+Tymiqo is a web app to track study or work time: a free stopwatch and a Pomodoro timer, sessions organised by category, daily/weekly goals and progress statistics. Calm, non-judgemental tone.
+
+It is also the deliverable of a technical test. The test requirements are as important as the features:
+
+- Next.js app built with Claude Code and **3 agents**: this file (orchestrator), `.claude/agents/develop.md` and `.claude/agents/testing.md`.
+- Supabase (free plan) as database and auth.
+- Deployed on Vercel at a **public production URL** (no Deployment Protection).
+- **No API keys or secrets in the repository.**
+- A demo user (`demo@tymiqo.app`) with sample data for the evaluator.
+
+Production: https://www.tymiqo.es
+
+## Stack
+
+- Next.js 16 (App Router, Server Components, Server Actions, `src/proxy.ts`) · React 19 · TypeScript strict
+- Tailwind CSS 4 + shadcn/ui (Base UI, `base-nova` style, Lucide icons, Geist font)
+- Supabase: Postgres with RLS + Auth (email and password) via `@supabase/ssr`
+- Zod · React Hook Form · date-fns + `@date-fns/tz` · Recharts (shadcn charts)
+- Vitest · ESLint · Prettier
+- Vercel (Hobby)
+
+Code, database and commits in **English**. User interface in **Spanish**.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Local dev server |
+| `npm run check` | Lint + typecheck + unit tests. Must pass before any commit |
+| `npm run build` | Production build. Must pass before any commit |
+| `npm run db:types` | Regenerate `src/types/database.ts` from the linked Supabase project |
+| `npx supabase migration new <name>` | New migration in `supabase/migrations/` |
+| `npx supabase db push --remote` | Apply pending migrations to the linked project (the CLI targets a local Docker database without `--remote`) |
+
+Vercel runs `npm run check && npm run build` on every deploy, so a failing check breaks production.
+
+## Functional requirements
+
+Priority uses MoSCoW: **M**ust, **S**hould, **C**ould.
+
+| ID | Requirement | Acceptance criteria | P |
+| --- | --- | --- | --- |
+| RF-01 | Sign up with email and password | Valid email format and password ≥ 8 chars; clear errors | M |
+| RF-02 | Log in and log out | After login → `/dashboard`; after logout private pages are not reachable | M |
+| RF-03 | Users only see their own data | Private routes redirect to `/login`; no user can read another user's data | M |
+| RF-04 | Create, edit and delete categories (name + colour) | No empty or duplicate names (case-insensitive) per user | M |
+| RF-05 | Assign a category to a session | Optional; deleting a category leaves its sessions as "Sin categoría" | M |
+| RF-06 | Start, pause, resume and stop a stopwatch | Correct time even in background tabs; pauses do not count | M |
+| RF-07 | Save the session when it stops | Saved with start, end, duration, mode and category; < 1 min is discarded with a notice | M |
+| RF-08 | Optional note on a session | Short text (≤ 280 chars) saved with the session | C |
+| RF-09 | Do not lose the running session on reload | After reload the timer continues with the correct time | S |
+| RF-10 | Pomodoro focus/break cycles | Defaults 25 / 5 / 15 min, long break every 4 focus blocks | M |
+| RF-11 | Configure Pomodoro durations | Saved in settings and used in the next cycles | S |
+| RF-12 | Notice when each block ends | Sound and/or browser notification (if allowed) | S |
+| RF-13 | Only focus time counts | Each focus block is saved as a `pomodoro` session; breaks are not saved | M |
+| RF-14 | List my sessions | Newest first, with date, duration, mode and category | M |
+| RF-15 | Filter history by date and category | Filters can be combined | S |
+| RF-16 | Delete a session | Asks for confirmation | S |
+| RF-17 | Total time today and this week | Updates when a session is saved | M |
+| RF-18 | Bar chart of hours per day (last 7 days) | Readable, with an empty state | M |
+| RF-19 | Time split by category | Percentage and hours per category | S |
+| RF-20 | Streak of days meeting the daily goal | Consecutive days with the goal met | C |
+| RF-21 | Daily and/or weekly goal in hours | Positive values, editable in settings | M |
+| RF-22 | Progress towards the goal | Progress bar or ring on the dashboard with % reached | M |
+
+Non-functional: RLS on every table · timer computed from timestamps, never by counting `setInterval` ticks · WCAG AA contrast, keyboard navigation, labelled buttons · responsive (mobile, tablet, desktop) · Spanish UI · no console errors in production.
+
+## Business rules
+
+1. Only one active session at a time (per browser; timer state lives in `localStorage`).
+2. Session duration is active time: end − start − pauses.
+3. In Pomodoro, each completed focus block is one session; an interrupted block saves the focus time actually done.
+4. Breaks never count as recorded time.
+5. Deleting a category sets its sessions' `category_id` to `null`; sessions are never deleted with it.
+6. Days and weeks are computed in the user's time zone (`user_settings.timezone`); weeks start on **Monday**.
+7. Sessions shorter than 1 minute are discarded and not saved.
+
+## Backlog
+
+Work epic by epic, in this order. E1 blocks everything with data; E2 and the settings table must exist before E3/E4; E3/E4 block E5–E7. If time runs short, cut in this order: RF-20, RF-08, RF-19, RF-15, RF-12, RF-11, RF-16 + RF-09. Musts are never cut.
+
+| Epic | Scope | Requirements | Status |
+| --- | --- | --- | --- |
+| E0. Setup and agents | Next.js, Supabase schema + RLS, Vercel, agent files | Test requirements | Done |
+| E1. Authentication | Sign up, log in, log out, protected routes | RF-01 – RF-03 | To do |
+| E2. Categories | Category CRUD with colour | RF-04, RF-05 | To do |
+| E3. Stopwatch | Start, pause, resume, stop, save, restore on reload | RF-06 – RF-09 | To do |
+| E4. Pomodoro | Focus/break cycles, settings, notices | RF-10 – RF-13 | To do |
+| E5. History | List, filters, delete | RF-14 – RF-16 | To do |
+| E6. Statistics | Totals, 7-day chart, split by category, streak | RF-17 – RF-20 | To do |
+| E7. Goals | Daily/weekly goal and progress | RF-21, RF-22 | To do |
+| E8. Quality and delivery | Final checks, README, incognito review | Test requirements | To do |
+
+Update the **Status** column when an epic is finished.
+
+## Workflow
+
+For every task:
+
+1. **Pick** the next task from the backlog. Keep it small: one requirement or one coherent slice of an epic.
+2. **Brief Develop.** Delegate to the `develop` subagent with: the requirement IDs, their acceptance criteria, the relevant business rules, the files or screens involved and anything decided in earlier tasks. The subagent does not see this conversation, so the brief must be self-contained.
+3. **Review with Testing.** Delegate to the `testing` subagent with the same requirement IDs and acceptance criteria, plus the list of files Develop changed. Testing does not edit code.
+4. **Loop.** If Testing returns failures, send the exact list back to `develop` to fix, then run `testing` again. Repeat until Testing answers `APPROVED`.
+5. **Commit.** Only after `APPROVED`: one Conventional Commit in English (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `style:`, `refactor:`), describing the task. Never commit with a failing `npm run check` or `npm run build`.
+6. **Report** to the user: what was done, Testing's verdict and the commit message.
+
+Ask the user before: changing the database schema, adding a dependency that is not in the stack, cutting scope, or anything that touches Supabase or Vercel settings.
+
+## Ground rules
+
+- Database changes only through a **new** migration; never edit an applied migration. Then `npx supabase db push --remote` and `npm run db:types`.
+- Only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are used. Never use or ask for the `service_role` / `sb_secret_` key.
+- `.env.local` is never committed; `.env.example` holds names only.
+- Work on a short-lived branch per epic (`feat/auth`, `feat/timer`…) and merge into `main`, which must always be deployable.
