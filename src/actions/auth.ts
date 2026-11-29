@@ -8,7 +8,12 @@ import {
   reportUnexpectedError,
 } from '@/lib/db-errors'
 import { createClient } from '@/lib/supabase/server'
-import { signUpSchema, type SignUpInput } from '@/lib/validation/auth'
+import {
+  signInSchema,
+  signUpSchema,
+  type SignInInput,
+  type SignUpInput,
+} from '@/lib/validation/auth'
 import { getFieldErrors } from '@/lib/validation/field-errors'
 
 const FIELD_BY_AUTH_ERROR: Record<string, keyof SignUpInput> = {
@@ -48,4 +53,29 @@ export async function signUp(input: SignUpInput): Promise<ActionResult<never>> {
   }
 
   redirect('/dashboard')
+}
+
+export async function signIn(input: SignInInput): Promise<ActionResult<never>> {
+  const parsed = signInSchema.safeParse(input)
+  if (!parsed.success) {
+    return fail('Revisa los datos del formulario', getFieldErrors(parsed.error))
+  }
+
+  const supabase = await createClient()
+  const { error } = await supabase.auth.signInWithPassword(parsed.data)
+
+  // Always a general error: never reveal whether the email or the password failed.
+  if (error) return fail(getErrorMessage(error, 'signIn'))
+
+  redirect('/dashboard')
+}
+
+export async function signOut(): Promise<never> {
+  const supabase = await createClient()
+  // 'local' clears this browser's session cookies before revoking it on the
+  // server, so the user is signed out even when that request fails.
+  const { error } = await supabase.auth.signOut({ scope: 'local' })
+  if (error) reportUnexpectedError('signOut', error)
+
+  redirect('/login')
 }

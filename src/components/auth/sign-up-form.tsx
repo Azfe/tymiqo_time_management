@@ -1,12 +1,12 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useTransition } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Eye, EyeOff } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { signUp } from '@/actions/auth'
 import { FormField } from '@/components/forms/form-field'
+import { PasswordInput } from '@/components/forms/password-input'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -19,7 +19,6 @@ const FIELDS = ['email', 'password'] as const
 
 export function SignUpForm() {
   const [isPending, startTransition] = useTransition()
-  const [showPassword, setShowPassword] = useState(false)
   const {
     register,
     handleSubmit,
@@ -77,32 +76,11 @@ export function SignUpForm() {
         error={errors.password?.message}
       >
         {(control) => (
-          <div className="relative">
-            <Input
-              {...control}
-              {...register('password')}
-              type={showPassword ? 'text' : 'password'}
-              autoComplete="new-password"
-              className="h-11 pr-12"
-            />
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label={
-                showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'
-              }
-              aria-controls={control.id}
-              onClick={() => setShowPassword((value) => !value)}
-              className="text-muted-foreground absolute top-0 right-0 size-11"
-            >
-              {showPassword ? (
-                <EyeOff aria-hidden="true" />
-              ) : (
-                <Eye aria-hidden="true" />
-              )}
-            </Button>
-          </div>
+          <PasswordInput
+            {...control}
+            {...register('password')}
+            autoComplete="new-password"
+          />
         )}
       </FormField>
 

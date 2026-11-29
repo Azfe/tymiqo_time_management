@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { SignOutButton } from '@/components/auth/sign-out-button'
 
 export const metadata: Metadata = {
   title: 'Panel',
@@ -11,6 +12,7 @@ export default function DashboardPage() {
       <p className="text-muted-foreground">
         Aquí verás tu temporizador y tu progreso.
       </p>
+      <SignOutButton variant="outline" className="mt-4 self-start" />
     </main>
   )
 }
