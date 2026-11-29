@@ -73,39 +73,39 @@ There are no React component tests ([ADR-0017](adr/0017-no-react-component-tests
 
 Filled in when each epic is closed (in its pull request) and before delivery. Result: ✅ pass · ❌ fail · ⏭️ skipped (scope cut, see the epic issue).
 
-| ID    | Date | Environment | Result | Notes |
-| ----- | ---- | ----------- | ------ | ----- |
-| CP-01 |      |             |        |       |
-| CP-02 |      |             |        |       |
-| CP-03 |      |             |        |       |
-| CP-04 |      |             |        |       |
-| CP-05 |      |             |        |       |
-| CP-06 |      |             |        |       |
-| CP-07 |      |             |        |       |
-| CP-08 |      |             |        |       |
-| CP-09 |      |             |        |       |
-| CP-10 |      |             |        |       |
-| CP-11 |      |             |        |       |
-| CP-12 |      |             |        |       |
-| CP-13 |      |             |        |       |
-| CP-14 |      |             |        |       |
-| CP-15 |      |             |        |       |
-| CP-16 |      |             |        |       |
-| CP-17 |      |             |        |       |
-| CP-18 |      |             |        |       |
-| CP-19 |      |             |        |       |
-| CP-20 |      |             |        |       |
-| CP-21 |      |             |        |       |
-| CP-22 |      |             |        |       |
-| CP-23 |      |             |        |       |
-| CP-24 |      |             |        |       |
-| CP-25 |      |             |        |       |
-| CP-26 |      |             |        |       |
-| CP-27 |      |             |        |       |
-| CP-28 |      |             |        |       |
-| UX-01 |      |             |        |       |
-| UX-02 |      |             |        |       |
-| UX-03 |      |             |        |       |
-| UX-04 |      |             |        |       |
-| UX-05 |      |             |        |       |
-| UX-06 |      |             |        |       |
+| ID    | Date       | Environment                | Result | Notes                                                                                                                               |
+| ----- | ---------- | -------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| CP-01 | 2026-11-29 | Vercel preview (feat/auth) | ✅     | Lands on "Tu panel"                                                                                                                 |
+| CP-02 | 2026-11-29 | Vercel preview (feat/auth) | ✅     |                                                                                                                                     |
+| CP-03 |            |                            |        |                                                                                                                                     |
+| CP-04 |            |                            |        |                                                                                                                                     |
+| CP-05 |            |                            |        |                                                                                                                                     |
+| CP-06 |            |                            |        |                                                                                                                                     |
+| CP-07 |            |                            |        |                                                                                                                                     |
+| CP-08 |            |                            |        |                                                                                                                                     |
+| CP-09 |            |                            |        |                                                                                                                                     |
+| CP-10 | 2026-11-29 | Supabase (RLS script)      | ✅     | E1 scope: B cannot read, edit, delete or reference A's categories/sessions (insert rejected with 42501). Re-check in the UI from E2 |
+| CP-11 |            |                            |        |                                                                                                                                     |
+| CP-12 | 2026-11-29 | Vercel preview (feat/auth) | ✅     |                                                                                                                                     |
+| CP-13 | 2026-11-29 | Vercel preview (feat/auth) | ✅     |                                                                                                                                     |
+| CP-14 |            |                            |        |                                                                                                                                     |
+| CP-15 |            |                            |        |                                                                                                                                     |
+| CP-16 |            |                            |        |                                                                                                                                     |
+| CP-17 |            |                            |        |                                                                                                                                     |
+| CP-18 |            |                            |        |                                                                                                                                     |
+| CP-19 |            |                            |        |                                                                                                                                     |
+| CP-20 |            |                            |        |                                                                                                                                     |
+| CP-21 |            |                            |        |                                                                                                                                     |
+| CP-22 |            |                            |        |                                                                                                                                     |
+| CP-23 |            |                            |        |                                                                                                                                     |
+| CP-24 |            |                            |        |                                                                                                                                     |
+| CP-25 |            |                            |        |                                                                                                                                     |
+| CP-26 |            |                            |        |                                                                                                                                     |
+| CP-27 |            |                            |        |                                                                                                                                     |
+| CP-28 |            |                            |        |                                                                                                                                     |
+| UX-01 | 2026-11-29 | Vercel preview (feat/auth) | ✅     | E1 screens: landing, sign-up, login, navigation                                                                                     |
+| UX-02 |            |                            |        |                                                                                                                                     |
+| UX-03 |            |                            |        |                                                                                                                                     |
+| UX-04 | 2026-11-29 | Vercel preview (feat/auth) | ✅     | E1 screens; "Estadísticas" fits at 360 px                                                                                           |
+| UX-05 |            |                            |        |                                                                                                                                     |
+| UX-06 |            |                            |        |                                                                                                                                     |
