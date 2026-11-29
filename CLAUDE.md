@@ -27,7 +27,7 @@ Production: https://www.tymiqo.es
 - Vitest · ESLint · Prettier
 - Vercel (Hobby)
 
-Code, database and commits in **English**. User interface in **Spanish**.
+Code (identifiers, comments, tests), database and commits in **English**. User interface in **Spanish**.
 
 ## Commands
 

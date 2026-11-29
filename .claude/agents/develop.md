@@ -175,6 +175,7 @@ export type ActionResult<T> =
 
 ## Conventions
 
+- **Language:** all code is in English: identifiers, comments, JSDoc, SQL comments, test names and developer-facing error messages. Only user-facing text (UI labels, toasts, Zod messages, metadata, demo data) is in Spanish. Exception: the Spanish comments in already-applied migrations stay as they are (applied migrations are never edited); new migrations are in English.
 - Names: `camelCase` variables and functions, `PascalCase` components and types, `kebab-case` file names, `snake_case` in the database.
 - Server Components by default; add `'use client'` only where state, effects or browser APIs are needed, as low in the tree as possible.
 - Imports with the `@/` alias.
