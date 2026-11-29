@@ -38,7 +38,8 @@ function readProperty(error: unknown, key: string): unknown {
  * that caused it (emails, passwords, notes…).
  */
 export function reportUnexpectedError(context: string, error: unknown): void {
-  // console.error is intentional: this only runs in Server Actions, so it ends
+  // console.error is intentional: this only runs on the server (Server Actions
+  // and data reads), so it ends
   // up in the server (Vercel) logs, the only place where unmapped errors are
   // visible. Users only ever see the Spanish fallback message.
   console.error(`[${context}] Unexpected error`, {
