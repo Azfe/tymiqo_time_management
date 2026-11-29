@@ -35,7 +35,7 @@ export function SignUpForm() {
 
     startTransition(async () => {
       const result = await signUp({ email, password, timezone })
-      // Si todo va bien, la acción redirige y no hay resultado que mostrar.
+      // On success, the action redirects and there is no result to show.
       if (result?.ok !== false) return
 
       const fieldErrors = result.fieldErrors ?? {}

@@ -19,8 +19,8 @@ export async function createClient() {
               cookieStore.set(name, value, options),
             )
           } catch {
-            // Llamado desde un Server Component: no puede escribir cookies.
-            // No pasa nada, porque el proxy ya refresca la sesión.
+            // Called from a Server Component, which cannot write cookies.
+            // This is fine because the proxy already refreshes the session.
           }
         },
       },

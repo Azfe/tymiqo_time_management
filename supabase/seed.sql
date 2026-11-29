@@ -8,7 +8,7 @@ declare
 begin
   select id into uid from auth.users where email = 'demo@tymiqo.app';
   if uid is null then
-    raise exception 'Crea antes el usuario demo@tymiqo.app';
+    raise exception 'Create the demo@tymiqo.app user first';
   end if;
 
   delete from public.sessions where user_id = uid;
@@ -22,7 +22,7 @@ begin
   insert into public.categories (user_id, name, color) values (uid, 'Inglés', '#8B7CF6') returning id into c_eng;
   insert into public.categories (user_id, name, color) values (uid, 'Lectura', '#33A673') returning id into c_read;
 
-  -- Sesiones de los 7 días anteriores a hoy (hoy queda vacío para probar)
+  -- Sessions for the 7 days before today (today is left empty for testing)
   for d in 1..7 loop
     day_start := (date_trunc('day', now() at time zone 'Europe/Madrid') - make_interval(days => d)) at time zone 'Europe/Madrid';
 

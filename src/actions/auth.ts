@@ -34,7 +34,7 @@ export async function signUp(input: SignUpInput): Promise<ActionResult<never>> {
   }
 
   if (timezone && data.user) {
-    // Si falla, se mantiene la zona horaria por defecto (ADR-0013).
+    // On failure, the default time zone is kept (ADR-0013).
     await supabase
       .from('user_settings')
       .update({ timezone })
