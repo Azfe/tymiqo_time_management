@@ -110,10 +110,13 @@ For every task:
 1. **Pick** the next unchecked requirement from the epic's issue. Keep it small: one requirement or one coherent slice of an epic.
 2. **Brief Develop.** Delegate to the `develop` subagent with: the requirement IDs, their acceptance criteria, the relevant business rules, the files or screens involved and anything decided in earlier tasks. The subagent does not see this conversation, so the brief must be self-contained.
 3. **Review with Testing.** Delegate to the `testing` subagent with the same requirement IDs and acceptance criteria, plus the list of files Develop changed. Testing does not edit code.
-4. **Loop.** If Testing returns failures, send the exact list back to `develop` to fix, then run `testing` again. Repeat until Testing answers `APPROVED`.
+4. **Loop.** If Testing returns failures, send the exact list back to `develop` to fix, then run `testing` again. Repeat until Testing answers `APPROVED`. If there is still no `APPROVED` after **3 review rounds**, stop and ask the user instead of looping again.
 5. **Commit.** Only after `APPROVED`: one Conventional Commit in English (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `style:`, `refactor:`), describing the task. Never commit with a failing `npm run check` or `npm run build`.
 6. **Track.** Tick the requirement in the epic's issue (`gh issue edit` on the body checklist).
 7. **Report** to the user: what was done, Testing's verdict and the commit message.
+8. **Continue.** Within the same epic, go straight to the next unchecked requirement without waiting for confirmation. Stop only when a decision belongs to the user (see "Ask the user before" below, or a question raised by Develop or Testing), when the 3-round limit is reached, or when the epic's requirements are all checked.
+
+Never start another epic on your own: a new epic starts only after its predecessor's pull request is merged and the user says so.
 
 When the epic is complete:
 
