@@ -2,7 +2,13 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import type { Database } from '@/types/database'
 
-const PRIVATE_ROUTES = ['/dashboard', '/history', '/stats', '/categories', '/settings']
+const PRIVATE_ROUTES = [
+  '/dashboard',
+  '/history',
+  '/stats',
+  '/categories',
+  '/settings',
+]
 const PUBLIC_ONLY_ROUTES = ['/', '/login', '/signup']
 
 export async function updateSession(request: NextRequest) {
@@ -17,18 +23,22 @@ export async function updateSession(request: NextRequest) {
           return request.cookies.getAll()
         },
         setAll(cookiesToSet, headers) {
-          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
+          cookiesToSet.forEach(({ name, value }) =>
+            request.cookies.set(name, value),
+          )
           response = NextResponse.next({ request })
           cookiesToSet.forEach(({ name, value, options }) =>
             response.cookies.set(name, value, options),
           )
-          Object.entries(headers).forEach(([key, value]) => response.headers.set(key, value))
+          Object.entries(headers).forEach(([key, value]) =>
+            response.headers.set(key, value),
+          )
         },
       },
     },
   )
 
-  // No poner código entre createServerClient y getClaims(): esta llamada refresca el token.
+  // Do not put code between createServerClient and getClaims(): this call refreshes the token.
   const { data } = await supabase.auth.getClaims()
   const isLoggedIn = Boolean(data?.claims)
 
@@ -45,11 +55,15 @@ export async function updateSession(request: NextRequest) {
   return response
 }
 
-function redirectTo(request: NextRequest, response: NextResponse, pathname: string) {
+function redirectTo(
+  request: NextRequest,
+  response: NextResponse,
+  pathname: string,
+) {
   const url = request.nextUrl.clone()
   url.pathname = pathname
   const redirect = NextResponse.redirect(url)
-  // Copiar las cookies refrescadas para no perder la sesión en la redirección
+  // Copy the refreshed cookies so the session is not lost on redirect
   response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie))
   return redirect
 }

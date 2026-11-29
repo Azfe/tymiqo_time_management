@@ -53,10 +53,10 @@ Bash is for running checks and reading state (`npm run …`, `git status`, `git 
 ### G5. Code quality
 
 - [ ] **G5.1** No `any`, `@ts-ignore` or unexplained `eslint-disable`.
-- [ ] **G5.2** No `console.log`, dead code or commented-out code.
+- [ ] **G5.2** No `console.log`, dead code or commented-out code. The only allowed `console` call is the `console.error` inside `reportUnexpectedError` in `src/lib/db-errors.ts` (server-side, logs code/status/message only, never input values); unexpected server errors must go through it.
 - [ ] **G5.3** Server Actions return `ActionResult` (`{ ok: true, data } | { ok: false, error, fieldErrors? }`), call `revalidatePath()` after writes and call `redirect()` outside any `try/catch`.
 - [ ] **G5.4** The timer computes time from timestamps, never by counting `setInterval` ticks, and recalculates on `visibilitychange`. State lives in the single versioned key `tymiqo:timer`; `localStorage` access is wrapped in `try/catch` and never runs during server render (skeleton until read).
-- [ ] **G5.5** Naming conventions: `camelCase`, `PascalCase` for components and types, `kebab-case` files, English identifiers. `src/types/database.ts` and `src/components/ui/` not edited by hand unless the task asked for it.
+- [ ] **G5.5** Naming conventions: `camelCase`, `PascalCase` for components and types, `kebab-case` files. **All code is in English** (identifiers, comments, JSDoc, SQL comments, test names, developer-facing errors); only user-facing text is in Spanish. A Spanish comment is a failure, except in already-applied migrations (e.g. `supabase/migrations/20261128003342_init_schema.sql`), which are never edited. `src/types/database.ts` and `src/components/ui/` not edited by hand unless the task asked for it.
 - [ ] **G5.6** `'use client'` only where needed (state, effects, browser APIs).
 
 ### G6. UI states and UX
