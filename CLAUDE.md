@@ -85,7 +85,7 @@ Non-functional: RLS on every table · timer computed from timestamps, never by c
 
 ## Backlog
 
-The backlog lives in **GitHub**: one issue per epic, tracked on the [Tymiqo project board](https://github.com/users/Azfe/projects/5) (Todo → In Progress → Done). Each issue lists its requirements as a checklist. Read the current state with `gh issue list --label epic --state all` and `gh issue view <number>`; the issues are the source of truth for what is done.
+The backlog lives in **GitHub**: one issue per epic, tracked on the [Tymiqo project board](https://github.com/users/Azfe/projects/4) (Backlog → Ready → In progress → In review → Done). Opening a pull request with `Closes #<issue>` moves the card to **In review**, and merging it moves the card to **Done** (built-in project workflows). Each issue lists its requirements as a checklist. Read the current state with `gh issue list --label epic --state all` and `gh issue view <number>`; the issues are the source of truth for what is done.
 
 Work epic by epic, in this order. E1 blocks everything with data; E2 and the settings table must exist before E3/E4; E3/E4 block E5–E7. If time runs short, cut in this order: RF-20, RF-08, RF-19, RF-15, RF-12, RF-11, RF-16 + RF-09. Musts are never cut.
 
@@ -103,17 +103,20 @@ Work epic by epic, in this order. E1 blocks everything with data; E2 and the set
 
 ## Workflow
 
-When starting an epic: create its branch from an up-to-date `main` and move its card to **In Progress** on the project board.
+When starting an epic: create its branch from an up-to-date `main` and move its card to **In progress** on the project board (`gh project item-edit` on project 4, field `Status`).
 
 For every task:
 
 1. **Pick** the next unchecked requirement from the epic's issue. Keep it small: one requirement or one coherent slice of an epic.
 2. **Brief Develop.** Delegate to the `develop` subagent with: the requirement IDs, their acceptance criteria, the relevant business rules, the files or screens involved and anything decided in earlier tasks. The subagent does not see this conversation, so the brief must be self-contained.
 3. **Review with Testing.** Delegate to the `testing` subagent with the same requirement IDs and acceptance criteria, plus the list of files Develop changed. Testing does not edit code.
-4. **Loop.** If Testing returns failures, send the exact list back to `develop` to fix, then run `testing` again. Repeat until Testing answers `APPROVED`.
+4. **Loop.** If Testing returns failures, send the exact list back to `develop` to fix, then run `testing` again. Repeat until Testing answers `APPROVED`. If there is still no `APPROVED` after **3 review rounds**, stop and ask the user instead of looping again.
 5. **Commit.** Only after `APPROVED`: one Conventional Commit in English (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `style:`, `refactor:`), describing the task. Never commit with a failing `npm run check` or `npm run build`.
 6. **Track.** Tick the requirement in the epic's issue (`gh issue edit` on the body checklist).
 7. **Report** to the user: what was done, Testing's verdict and the commit message.
+8. **Continue.** Within the same epic, go straight to the next unchecked requirement without waiting for confirmation. Stop only when a decision belongs to the user (see "Ask the user before" below, or a question raised by Develop or Testing), when the 3-round limit is reached, or when the epic's requirements are all checked.
+
+Never start another epic on your own: a new epic starts only after its predecessor's pull request is merged and the user says so.
 
 When the epic is complete:
 
