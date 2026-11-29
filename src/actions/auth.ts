@@ -2,7 +2,11 @@
 
 import { redirect } from 'next/navigation'
 import { fail, type ActionResult } from '@/actions/result'
-import { getErrorCode, getErrorMessage } from '@/lib/db-errors'
+import {
+  getErrorCode,
+  getErrorMessage,
+  reportUnexpectedError,
+} from '@/lib/db-errors'
 import { createClient } from '@/lib/supabase/server'
 import { signUpSchema, type SignUpInput } from '@/lib/validation/auth'
 import { getFieldErrors } from '@/lib/validation/field-errors'
@@ -11,6 +15,7 @@ const FIELD_BY_AUTH_ERROR: Record<string, keyof SignUpInput> = {
   user_already_exists: 'email',
   email_exists: 'email',
   weak_password: 'password',
+  email_address_invalid: 'email',
 }
 
 export async function signUp(input: SignUpInput): Promise<ActionResult<never>> {
@@ -24,7 +29,7 @@ export async function signUp(input: SignUpInput): Promise<ActionResult<never>> {
   const { data, error } = await supabase.auth.signUp({ email, password })
 
   if (error) {
-    const message = getErrorMessage(error)
+    const message = getErrorMessage(error, 'signUp')
     const code = getErrorCode(error)
     const field =
       code && Object.hasOwn(FIELD_BY_AUTH_ERROR, code)
@@ -35,10 +40,11 @@ export async function signUp(input: SignUpInput): Promise<ActionResult<never>> {
 
   if (timezone && data.user) {
     // On failure, the default time zone is kept (ADR-0013).
-    await supabase
+    const { error: timezoneError } = await supabase
       .from('user_settings')
       .update({ timezone })
       .eq('user_id', data.user.id)
+    if (timezoneError) reportUnexpectedError('signUp:timezone', timezoneError)
   }
 
   redirect('/dashboard')
