@@ -85,7 +85,7 @@ Non-functional: RLS on every table · timer computed from timestamps, never by c
 
 ## Backlog
 
-The backlog lives in **GitHub**: one issue per epic, tracked on the [Tymiqo project board](https://github.com/users/Azfe/projects/5) (Todo → In Progress → Done). Each issue lists its requirements as a checklist. Read the current state with `gh issue list --label epic --state all` and `gh issue view <number>`; the issues are the source of truth for what is done.
+The backlog lives in **GitHub**: one issue per epic, tracked on the [Tymiqo project board](https://github.com/users/Azfe/projects/4) (Backlog → Ready → In progress → In review → Done). Opening a pull request with `Closes #<issue>` moves the card to **In review**, and merging it moves the card to **Done** (built-in project workflows). Each issue lists its requirements as a checklist. Read the current state with `gh issue list --label epic --state all` and `gh issue view <number>`; the issues are the source of truth for what is done.
 
 Work epic by epic, in this order. E1 blocks everything with data; E2 and the settings table must exist before E3/E4; E3/E4 block E5–E7. If time runs short, cut in this order: RF-20, RF-08, RF-19, RF-15, RF-12, RF-11, RF-16 + RF-09. Musts are never cut.
 
@@ -103,7 +103,7 @@ Work epic by epic, in this order. E1 blocks everything with data; E2 and the set
 
 ## Workflow
 
-When starting an epic: create its branch from an up-to-date `main` and move its card to **In Progress** on the project board.
+When starting an epic: create its branch from an up-to-date `main` and move its card to **In progress** on the project board (`gh project item-edit` on project 4, field `Status`).
 
 For every task:
 
