@@ -9,7 +9,7 @@ Days and weeks are computed in `user_settings.timezone` (business rule 6). The `
 
 ## Decision
 
-The sign-up form sends `Intl.DateTimeFormat().resolvedOptions().timeZone` in a hidden field, and `signUp` stores it in `user_settings.timezone` right after creating the account. The value is accepted only if it appears in `Intl.supportedValuesOf('timeZone')`. If it is missing or invalid, the default stays and sign-up does not fail.
+The sign-up form reads `Intl.DateTimeFormat().resolvedOptions().timeZone` when it is submitted (never during render, to avoid hydration mismatches) and sends it with the email and password; `signUp` stores it in `user_settings.timezone` right after creating the account. The value is accepted only if it is `UTC` or appears in `Intl.supportedValuesOf('timeZone')` (Node does not list `UTC` there, but browsers report it). If it is missing or invalid, the default stays and sign-up does not fail.
 
 ## Consequences
 
