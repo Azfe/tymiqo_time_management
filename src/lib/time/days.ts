@@ -101,3 +101,30 @@ export function formatDayPhrase(
   const label = formatDayLabel(dayKey, now, timeZone)
   return label === 'hoy' || label === 'ayer' ? `de ${label}` : `del ${label}`
 }
+
+/**
+ * Short label of a day for a chart axis: "Hoy" for today (`now` in
+ * `timeZone`), otherwise the abbreviated Spanish weekday ("lun", "mié").
+ */
+export function formatWeekdayShort(
+  dayKey: string,
+  now: Date,
+  timeZone: string,
+): string {
+  if (dayKey === getDayKey(now, timeZone)) return 'Hoy'
+  return format(parseDayKey(dayKey, timeZone), 'EEE', { locale: es })
+}
+
+/**
+ * Label of a day for a list next to a chart: "Hoy" or e.g. "Lunes 24"
+ * (weekday and day of the month).
+ */
+export function formatWeekdayLong(
+  dayKey: string,
+  now: Date,
+  timeZone: string,
+): string {
+  if (dayKey === getDayKey(now, timeZone)) return 'Hoy'
+  const label = format(parseDayKey(dayKey, timeZone), 'EEEE d', { locale: es })
+  return label.charAt(0).toUpperCase() + label.slice(1)
+}

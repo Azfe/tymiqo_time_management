@@ -4,6 +4,8 @@ import {
   formatDayLabel,
   formatDayPhrase,
   formatTimeOfDay,
+  formatWeekdayLong,
+  formatWeekdayShort,
   getDayKey,
   groupByDay,
 } from '@/lib/time/days'
@@ -171,5 +173,50 @@ describe('formatDayPhrase', () => {
     ['2026-11-24', 'del martes, 24 de noviembre'],
   ])('phrases %s as "%s"', (dayKey, expected) => {
     expect(formatDayPhrase(dayKey, now, MADRID)).toBe(expected)
+  })
+})
+
+describe('formatWeekdayShort', () => {
+  // Monday 30 November 2026, 10:00 in Madrid.
+  const now = new Date('2026-11-30T09:00:00Z')
+
+  it.each([
+    ['2026-11-30', 'Hoy'],
+    ['2026-11-29', 'dom'],
+    ['2026-11-28', 'sáb'],
+    ['2026-11-25', 'mié'],
+    ['2026-11-24', 'mar'],
+    ['2026-11-23', 'lun'],
+  ])('labels %s as "%s"', (dayKey, expected) => {
+    expect(formatWeekdayShort(dayKey, now, MADRID)).toBe(expected)
+  })
+
+  it('finds today in the given time zone', () => {
+    // 22:00 on Sunday 29 November in New York.
+    const lateSunday = new Date('2026-11-30T03:00:00Z')
+    expect(
+      formatWeekdayShort('2026-11-29', lateSunday, 'America/New_York'),
+    ).toBe('Hoy')
+    expect(
+      formatWeekdayShort('2026-11-30', lateSunday, 'America/New_York'),
+    ).toBe('lun')
+  })
+})
+
+describe('formatWeekdayLong', () => {
+  const now = new Date('2026-11-30T09:00:00Z')
+
+  it.each([
+    ['2026-11-30', 'Hoy'],
+    ['2026-11-29', 'Domingo 29'],
+    ['2026-11-24', 'Martes 24'],
+    ['2026-11-01', 'Domingo 1'],
+  ])('labels %s as "%s"', (dayKey, expected) => {
+    expect(formatWeekdayLong(dayKey, now, MADRID)).toBe(expected)
+  })
+
+  it('keeps the weekday on a 23-hour day', () => {
+    const now = new Date('2026-03-31T10:00:00Z')
+    expect(formatWeekdayLong('2026-03-29', now, MADRID)).toBe('Domingo 29')
   })
 })
