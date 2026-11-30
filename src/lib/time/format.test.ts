@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   formatClock,
   formatCountdown,
+  formatDuration,
   formatSpokenDuration,
 } from '@/lib/time/format'
 
@@ -51,5 +52,21 @@ describe('formatSpokenDuration', () => {
     [3600 + 1, '1 hora y 1 segundo'],
   ])('says %d s as "%s"', (seconds, expected) => {
     expect(formatSpokenDuration(seconds)).toBe(expected)
+  })
+})
+
+describe('formatDuration', () => {
+  it.each([
+    [0, '0 min'],
+    [59, '0 min'],
+    [60, '1 min'],
+    [25 * 60 + 59, '25 min'],
+    [3600, '1 h'],
+    [3600 + 25 * 60, '1 h 25 min'],
+    [2 * 3600, '2 h'],
+    [10 * 3600 + 5 * 60, '10 h 5 min'],
+    [-5, '0 min'],
+  ])('formats %d s as "%s"', (seconds, expected) => {
+    expect(formatDuration(seconds)).toBe(expected)
   })
 })

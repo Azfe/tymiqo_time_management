@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { getFieldErrors } from '@/lib/validation/field-errors'
 import {
+  SESSION_MODE_LABELS,
   SESSION_MODES,
   SESSION_NOTE_MAX_LENGTH,
   saveSessionSchema,
+  sessionIdSchema,
   sessionNoteSchema,
+  toSessionMode,
 } from '@/lib/validation/sessions'
 
 const valid = {
@@ -215,4 +218,39 @@ describe('sessionNoteSchema', () => {
       'La nota no es válida',
     )
   })
+})
+
+describe('toSessionMode', () => {
+  it.each([
+    ['free', 'free'],
+    ['pomodoro', 'pomodoro'],
+    ['unknown', 'free'],
+  ])('narrows %s to %s', (mode, expected) => {
+    expect(toSessionMode(mode)).toBe(expected)
+  })
+
+  it('has a Spanish label for every mode', () => {
+    expect(SESSION_MODE_LABELS).toEqual({
+      free: 'Cronómetro',
+      pomodoro: 'Pomodoro',
+    })
+  })
+})
+
+describe('sessionIdSchema', () => {
+  it('accepts a uuid', () => {
+    const id = '7d1f0a8e-3c4b-4f6a-9b2d-1e5f6a7b8c9d'
+    expect(sessionIdSchema.safeParse(id)).toEqual({ success: true, data: id })
+  })
+
+  it.each(['', 'not-a-uuid', '123', null, undefined, 42])(
+    'rejects %j',
+    (value) => {
+      const result = sessionIdSchema.safeParse(value)
+      expect(result.success).toBe(false)
+      expect(result.error?.issues[0].message).toBe(
+        'No hemos encontrado ese elemento',
+      )
+    },
+  )
 })

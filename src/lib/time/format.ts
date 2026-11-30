@@ -48,3 +48,13 @@ export function formatSpokenDuration(totalSeconds: number): string {
   if (parts.length === 1) return parts[0]
   return `${parts.slice(0, -1).join(', ')} y ${parts.at(-1)}`
 }
+
+/**
+ * Short duration in whole minutes, rounded down: "25 min", "2 h",
+ * "1 h 25 min".
+ */
+export function formatDuration(totalSeconds: number): string {
+  const { hours, minutes } = splitDuration(totalSeconds)
+  if (hours === 0) return `${minutes} min`
+  return minutes === 0 ? `${hours} h` : `${hours} h ${minutes} min`
+}

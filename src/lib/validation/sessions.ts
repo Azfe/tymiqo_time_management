@@ -5,6 +5,26 @@ export const SESSION_MODES = ['free', 'pomodoro'] as const
 
 export type SessionMode = (typeof SESSION_MODES)[number]
 
+/** Spanish label of each session mode (history list). */
+export const SESSION_MODE_LABELS: Record<SessionMode, string> = {
+  free: 'Cronómetro',
+  pomodoro: 'Pomodoro',
+}
+
+/**
+ * Narrows the `mode` column (typed as `string` in the generated types) to a
+ * known mode. The database check only allows these two values; anything else
+ * is treated as the free stopwatch.
+ */
+export function toSessionMode(mode: string): SessionMode {
+  return mode === 'pomodoro' ? 'pomodoro' : 'free'
+}
+
+/** Id of a session to delete. */
+export const sessionIdSchema = z.uuid({
+  error: 'No hemos encontrado ese elemento',
+})
+
 const INVALID_TIMES_MESSAGE = 'Las horas de la sesión no son válidas'
 
 export const SESSION_NOTE_MAX_LENGTH = 280
