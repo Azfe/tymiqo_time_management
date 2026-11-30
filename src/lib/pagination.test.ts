@@ -6,6 +6,12 @@ import {
   normalizePage,
   parsePageParam,
 } from '@/lib/pagination'
+import {
+  NO_HISTORY_FILTERS,
+  type HistoryFilters,
+} from '@/lib/validation/history'
+
+const CATEGORY_ID = '6f1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f'
 
 describe('parsePageParam', () => {
   it.each<[string | string[] | undefined, number]>([
@@ -73,5 +79,27 @@ describe('getHistoryHref', () => {
     [-3, '/history'],
   ])('links page %d to %s', (page, expected) => {
     expect(getHistoryHref(page)).toBe(expected)
+  })
+
+  it.each<[number, HistoryFilters, string]>([
+    [
+      1,
+      { from: '2026-11-01', to: '2026-11-15', category: CATEGORY_ID },
+      `/history?from=2026-11-01&to=2026-11-15&category=${CATEGORY_ID}`,
+    ],
+    [
+      3,
+      { from: '2026-11-01', to: null, category: null },
+      '/history?from=2026-11-01&page=3',
+    ],
+    [
+      2,
+      { from: null, to: null, category: 'none' },
+      '/history?category=none&page=2',
+    ],
+    [1, NO_HISTORY_FILTERS, '/history'],
+    [2, NO_HISTORY_FILTERS, '/history?page=2'],
+  ])('links page %d with %j to %s', (page, filters, expected) => {
+    expect(getHistoryHref(page, filters)).toBe(expected)
   })
 })

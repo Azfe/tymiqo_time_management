@@ -14,7 +14,8 @@ function inTimeZone(instant: Instant, timeZone: string): TZDate {
   return new TZDate(time, timeZone)
 }
 
-function parseDayKey(dayKey: string, timeZone: string): TZDate {
+/** Start (midnight) of a calendar day `yyyy-MM-dd` in the given time zone. */
+export function parseDayKey(dayKey: string, timeZone: string): TZDate {
   const [year, month, day] = dayKey.split('-').map(Number)
   return new TZDate(year, month - 1, day, timeZone)
 }

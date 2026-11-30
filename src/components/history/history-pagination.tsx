@@ -3,16 +3,23 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button'
 import { getHistoryHref } from '@/lib/pagination'
 import { cn } from '@/lib/utils'
+import type { HistoryFilters } from '@/lib/validation/history'
 
 const LINK_CLASS = cn(buttonVariants({ variant: 'outline' }), 'h-11 px-4')
 
 type HistoryPaginationProps = {
   page: number
   pageCount: number
+  /** Active filters, kept in the page links. */
+  filters: HistoryFilters
 }
 
 /** "Anterior" / "Siguiente" links; hidden when everything fits on one page. */
-export function HistoryPagination({ page, pageCount }: HistoryPaginationProps) {
+export function HistoryPagination({
+  page,
+  pageCount,
+  filters,
+}: HistoryPaginationProps) {
   if (pageCount <= 1) return null
 
   return (
@@ -23,7 +30,7 @@ export function HistoryPagination({ page, pageCount }: HistoryPaginationProps) {
       <div>
         {page > 1 ? (
           <Link
-            href={getHistoryHref(page - 1)}
+            href={getHistoryHref(page - 1, filters)}
             rel="prev"
             className={LINK_CLASS}
           >
@@ -38,7 +45,7 @@ export function HistoryPagination({ page, pageCount }: HistoryPaginationProps) {
       <div className="flex justify-end">
         {page < pageCount ? (
           <Link
-            href={getHistoryHref(page + 1)}
+            href={getHistoryHref(page + 1, filters)}
             rel="next"
             className={LINK_CLASS}
           >

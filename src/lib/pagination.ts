@@ -1,3 +1,8 @@
+import {
+  NO_HISTORY_FILTERS,
+  type HistoryFilters,
+} from '@/lib/validation/history'
+
 /**
  * Reads a 1-based page number from a URL search param. Anything that is not
  * a whole number ≥ 1 (missing, "abc", "0", "-2", "1.5", repeated params…)
@@ -27,8 +32,20 @@ export function getPageRange(
   return { from, to: from + pageSize - 1 }
 }
 
-/** Link to a page of the history; the first page has no `page` param. */
-export function getHistoryHref(page: number): string {
+/**
+ * Link to a page of the history with the active filters. Empty filters and
+ * the first page are left out, so `/history` is the unfiltered first page.
+ */
+export function getHistoryHref(
+  page: number,
+  filters: HistoryFilters = NO_HISTORY_FILTERS,
+): string {
+  const params = new URLSearchParams()
+  if (filters.from) params.set('from', filters.from)
+  if (filters.to) params.set('to', filters.to)
+  if (filters.category) params.set('category', filters.category)
   const current = normalizePage(page)
-  return current === 1 ? '/history' : `/history?page=${current}`
+  if (current > 1) params.set('page', String(current))
+  const query = params.toString()
+  return query ? `/history?${query}` : '/history'
 }

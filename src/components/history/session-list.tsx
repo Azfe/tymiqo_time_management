@@ -1,5 +1,6 @@
 import { DeleteSessionDialog } from '@/components/history/delete-session-dialog'
 import { SESSION_LIST_SUMMARY_ID } from '@/components/history/session-list-summary-id'
+import { NO_CATEGORY_LABEL } from '@/lib/categories'
 import type { SessionListItem } from '@/lib/data/sessions'
 import { getHistoryHref } from '@/lib/pagination'
 import {
@@ -9,6 +10,7 @@ import {
   groupByDay,
 } from '@/lib/time/days'
 import { formatDuration } from '@/lib/time/format'
+import type { HistoryFilters } from '@/lib/validation/history'
 import { SESSION_MODE_LABELS } from '@/lib/validation/sessions'
 
 type SessionListProps = {
@@ -18,6 +20,18 @@ type SessionListProps = {
   /** Reference instant for "Hoy" / "Ayer", computed on the server. */
   now: Date
   timeZone: string
+  /** Active filters, kept when moving back a page after a delete. */
+  filters: HistoryFilters
+  /** Text of the active filters ("del 1 al 15 de noviembre · Lectura"). */
+  filterSummary: string | null
+}
+
+function getCountText(total: number, filterSummary: string | null): string {
+  if (filterSummary) {
+    const count = total === 1 ? '1 sesión' : `${total} sesiones`
+    return `${count} · ${filterSummary}`
+  }
+  return total === 1 ? '1 sesión guardada' : `${total} sesiones guardadas`
 }
 
 export function SessionList({
@@ -26,20 +40,24 @@ export function SessionList({
   page,
   now,
   timeZone,
+  filters,
+  filterSummary,
 }: SessionListProps) {
   const groups = groupByDay(sessions, timeZone)
-  // Deleting the only session of a later page sends the user one page back.
+  // Deleting the only session of a later page sends the user one page back,
+  // with the same filters.
   const previousPageHref =
-    sessions.length === 1 && page > 1 ? getHistoryHref(page - 1) : null
+    sessions.length === 1 && page > 1 ? getHistoryHref(page - 1, filters) : null
 
   return (
     <div className="flex flex-col gap-6">
       <p
         id={SESSION_LIST_SUMMARY_ID}
         tabIndex={-1}
+        aria-live="polite"
         className="text-muted-foreground focus-visible:ring-ring/50 rounded-sm text-sm outline-none focus-visible:ring-3"
       >
-        {total === 1 ? '1 sesión guardada' : `${total} sesiones guardadas`}
+        {getCountText(total, filterSummary)}
       </p>
       {groups.map(({ day, items }) => {
         const headingId = `history-day-${day}`
@@ -118,7 +136,7 @@ function SessionRow({
             ) : null}
             <span className="sr-only">Categoría: </span>
             <span className="truncate">
-              {session.category?.name ?? 'Sin categoría'}
+              {session.category?.name ?? NO_CATEGORY_LABEL}
             </span>
           </span>
         </p>

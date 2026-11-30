@@ -1,3 +1,6 @@
+/** Label of sessions without a category. */
+export const NO_CATEGORY_LABEL = 'Sin categoría'
+
 /**
  * Returns `categoryId` when it is one of `categories`, otherwise `null`
  * ("Sin categoría"). A category deleted in another tab or device must never
