@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import Link from 'next/link'
 import {
   Loader2,
   Pause,
@@ -10,12 +11,15 @@ import {
   Trash2,
   type LucideIcon,
 } from 'lucide-react'
+import { CategorySelect } from '@/components/categories/category-select'
+import { CategorySelectSkeleton } from '@/components/categories/category-select-skeleton'
 import { DiscardSessionDialog } from '@/components/timer/discard-session-dialog'
 import { TimeDisplay } from '@/components/timer/time-display'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useStopwatch } from '@/hooks/use-stopwatch'
+import type { Category } from '@/lib/data/categories'
 import type { StopwatchState } from '@/lib/time/stopwatch'
 
 const BUTTON = 'h-11 flex-1 gap-2 px-4 sm:flex-none'
@@ -58,10 +62,16 @@ function primaryAction(
   }
 }
 
-export function StopwatchCard() {
+type StopwatchCardProps = {
+  categories: Category[]
+}
+
+export function StopwatchCard({ categories }: StopwatchCardProps) {
   const {
     state,
     elapsedSeconds,
+    categoryId,
+    selectCategory,
     isSaving,
     announcement,
     start,
@@ -70,7 +80,7 @@ export function StopwatchCard() {
     stop,
     retrySave,
     discard,
-  } = useStopwatch()
+  } = useStopwatch(categories)
   const primaryButtonRef = useRef<HTMLButtonElement>(null)
   const primary = state
     ? primaryAction(state.status, { start, pause, resume })
@@ -109,6 +119,28 @@ export function StopwatchCard() {
             <Skeleton className="bg-foreground/10 h-5 w-32 motion-reduce:animate-none" />
           )}
         </div>
+
+        {state ? (
+          <div className="flex flex-col gap-1">
+            {/* One active session: its category is fixed once it starts. */}
+            <CategorySelect
+              categories={categories}
+              value={categoryId}
+              onValueChange={selectCategory}
+              disabled={state.status !== 'idle'}
+            />
+            {categories.length === 0 && state.status === 'idle' ? (
+              <Link
+                href="/categories"
+                className="text-primary focus-visible:ring-ring/50 inline-flex min-h-11 w-fit items-center rounded-md text-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3"
+              >
+                Crear categoría
+              </Link>
+            ) : null}
+          </div>
+        ) : (
+          <CategorySelectSkeleton />
+        )}
 
         {state ? (
           <div className="flex flex-wrap gap-3">

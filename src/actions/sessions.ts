@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { fail, ok, type ActionResult } from '@/actions/result'
-import { getErrorMessage } from '@/lib/db-errors'
+import { getErrorCode, getErrorMessage } from '@/lib/db-errors'
 import { createClient } from '@/lib/supabase/server'
 import { getFieldErrors } from '@/lib/validation/field-errors'
 import {
@@ -11,6 +11,11 @@ import {
 } from '@/lib/validation/sessions'
 
 const INVALID_SESSION_MESSAGE = 'No hemos podido guardar esta sesión'
+const MISSING_CATEGORY_MESSAGE = 'Esa categoría ya no existe'
+const CATEGORY_GONE_CODES = new Set(['23503', '42501'])
+
+const missingCategory = () =>
+  fail(MISSING_CATEGORY_MESSAGE, { categoryId: MISSING_CATEGORY_MESSAGE })
 
 const AFFECTED_PATHS = ['/dashboard', '/history', '/stats']
 
@@ -39,7 +44,15 @@ export async function saveSession(
     .select('id, duration_seconds')
     .single()
 
-  if (error) return fail(getErrorMessage(error, 'saveSession'))
+  if (error) {
+    // The category was deleted (e.g. in another tab): the RLS `with check`
+    // (42501) or the foreign key (23503) rejects the row. The client then
+    // offers to save the session without it.
+    if (categoryId && CATEGORY_GONE_CODES.has(getErrorCode(error) ?? '')) {
+      return missingCategory()
+    }
+    return fail(getErrorMessage(error, 'saveSession'))
+  }
 
   AFFECTED_PATHS.forEach((path) => revalidatePath(path))
   return ok({ id: data.id, durationSeconds: data.duration_seconds })

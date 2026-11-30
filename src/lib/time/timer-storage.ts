@@ -6,6 +6,9 @@ import { IDLE_STOPWATCH, type StopwatchState } from '@/lib/time/stopwatch'
  *
  *   { "version": 1, "mode": "free", "stopwatch": <StopwatchState> }
  *
+ * The stopwatch includes the session's `categoryId` (optional when reading,
+ * so states stored by earlier versions of the app still parse).
+ *
  * `mode` says which timer owns the single active session. The Pomodoro
  * (E4) adds `{ "version": 1, "mode": "pomodoro", "pomodoro": … }` without
  * changing the stopwatch shape. An idle timer is not stored at all.
@@ -19,22 +22,32 @@ const pausesSchema = z.array(
   z.object({ from: instantSchema, to: instantSchema }),
 )
 
+/**
+ * States stored before categories existed have no `categoryId`: they are
+ * sessions without a category. A malformed id also becomes `null`, so a bad
+ * category never throws away the session's time.
+ */
+const categoryIdSchema = z.uuid().nullable().default(null).catch(null)
+
 const stopwatchSchema = z.discriminatedUnion('status', [
   z.object({
     status: z.literal('running'),
     startedAt: instantSchema,
     pauses: pausesSchema,
+    categoryId: categoryIdSchema,
   }),
   z.object({
     status: z.literal('paused'),
     startedAt: instantSchema,
     pauses: pausesSchema,
+    categoryId: categoryIdSchema,
     pausedAt: instantSchema,
   }),
   z.object({
     status: z.literal('stopped'),
     startedAt: instantSchema,
     pauses: pausesSchema,
+    categoryId: categoryIdSchema,
     endedAt: instantSchema,
   }),
 ])

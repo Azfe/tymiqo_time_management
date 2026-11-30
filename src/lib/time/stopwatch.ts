@@ -6,18 +6,32 @@
 /** A closed pause: from the moment it was paused to the moment it resumed. */
 export type Pause = { from: number; to: number }
 
+/**
+ * Fields shared by every active session. `categoryId` is the category chosen
+ * when the session started (`null` = "Sin categoría"); it belongs to the
+ * session, so it is stored and saved with it.
+ */
+type ActiveSession = {
+  startedAt: number
+  pauses: Pause[]
+  categoryId: string | null
+}
+
 export type StopwatchState =
   | { status: 'idle' }
-  | { status: 'running'; startedAt: number; pauses: Pause[] }
-  | { status: 'paused'; startedAt: number; pauses: Pause[]; pausedAt: number }
+  | ({ status: 'running' } & ActiveSession)
+  | ({ status: 'paused'; pausedAt: number } & ActiveSession)
   /** Finished but not saved yet (saving in progress or failed). */
-  | { status: 'stopped'; startedAt: number; pauses: Pause[]; endedAt: number }
+  | ({ status: 'stopped'; endedAt: number } & ActiveSession)
 
 export type StopwatchEvent =
-  | { type: 'start'; at: number }
+  /** A missing `categoryId` means "Sin categoría". */
+  | { type: 'start'; at: number; categoryId?: string | null }
   | { type: 'pause'; at: number }
   | { type: 'resume'; at: number }
   | { type: 'stop'; at: number }
+  /** The session's category no longer exists: keep the session without it. */
+  | { type: 'clearCategory' }
   | { type: 'reset' }
 
 export const IDLE_STOPWATCH: StopwatchState = { status: 'idle' }
@@ -40,11 +54,21 @@ export function stopwatchReducer(
   if (event.type === 'reset') {
     return state.status === 'idle' ? state : IDLE_STOPWATCH
   }
+  if (event.type === 'clearCategory') {
+    return state.status === 'idle' || state.categoryId === null
+      ? state
+      : { ...state, categoryId: null }
+  }
 
   switch (state.status) {
     case 'idle':
       return event.type === 'start'
-        ? { status: 'running', startedAt: event.at, pauses: [] }
+        ? {
+            status: 'running',
+            startedAt: event.at,
+            pauses: [],
+            categoryId: event.categoryId ?? null,
+          }
         : state
     case 'running': {
       const at = Math.max(
@@ -59,6 +83,7 @@ export function stopwatchReducer(
           status: 'stopped',
           startedAt: state.startedAt,
           pauses: state.pauses,
+          categoryId: state.categoryId,
           endedAt: at,
         }
       }
@@ -71,6 +96,7 @@ export function stopwatchReducer(
           status: 'running',
           startedAt: state.startedAt,
           pauses: [...state.pauses, { from: state.pausedAt, to }],
+          categoryId: state.categoryId,
         }
       }
       if (event.type === 'stop') {
@@ -80,6 +106,7 @@ export function stopwatchReducer(
           status: 'stopped',
           startedAt: state.startedAt,
           pauses: state.pauses,
+          categoryId: state.categoryId,
           endedAt: state.pausedAt,
         }
       }

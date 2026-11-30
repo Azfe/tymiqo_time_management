@@ -12,6 +12,7 @@ const T0 = Date.UTC(2026, 10, 30, 9, 0, 0)
 const SECOND = 1000
 const MINUTE = 60 * SECOND
 const HOUR = 60 * MINUTE
+const CATEGORY = '6f1c2b0e-8d4a-4c3b-9e2f-1a2b3c4d5e6f'
 
 function at(offsetMs: number): number {
   return T0 + offsetMs
@@ -26,6 +27,7 @@ describe('stopwatchReducer', () => {
     expect(run([{ type: 'start', at: T0 }])).toEqual({
       status: 'running',
       startedAt: T0,
+      categoryId: null,
       pauses: [],
     })
   })
@@ -39,6 +41,7 @@ describe('stopwatchReducer', () => {
     expect(state).toEqual({
       status: 'running',
       startedAt: T0,
+      categoryId: null,
       pauses: [{ from: at(10 * MINUTE), to: at(15 * MINUTE) }],
     })
   })
@@ -51,6 +54,7 @@ describe('stopwatchReducer', () => {
     expect(state).toEqual({
       status: 'stopped',
       startedAt: T0,
+      categoryId: null,
       pauses: [],
       endedAt: at(30 * MINUTE),
     })
@@ -65,6 +69,7 @@ describe('stopwatchReducer', () => {
     expect(state).toEqual({
       status: 'stopped',
       startedAt: T0,
+      categoryId: null,
       pauses: [],
       endedAt: at(20 * MINUTE),
     })
@@ -105,6 +110,63 @@ describe('stopwatchReducer', () => {
     expect(stopwatchReducer(state, event)).toBe(state)
   })
 
+  it('starts with the chosen category and keeps it until the end', () => {
+    const state = run([
+      { type: 'start', at: T0, categoryId: CATEGORY },
+      { type: 'pause', at: at(10 * MINUTE) },
+      { type: 'resume', at: at(15 * MINUTE) },
+      { type: 'pause', at: at(20 * MINUTE) },
+      { type: 'stop', at: at(30 * MINUTE) },
+    ])
+    expect(state).toEqual({
+      status: 'stopped',
+      startedAt: T0,
+      categoryId: CATEGORY,
+      pauses: [{ from: at(10 * MINUTE), to: at(15 * MINUTE) }],
+      endedAt: at(20 * MINUTE),
+    })
+  })
+
+  it('starts without a category when none is given', () => {
+    expect(run([{ type: 'start', at: T0, categoryId: null }])).toEqual(
+      run([{ type: 'start', at: T0 }]),
+    )
+  })
+
+  it.each<[string, StopwatchEvent[]]>([
+    ['running', [{ type: 'start', at: T0, categoryId: CATEGORY }]],
+    [
+      'paused',
+      [
+        { type: 'start', at: T0, categoryId: CATEGORY },
+        { type: 'pause', at: at(MINUTE) },
+      ],
+    ],
+    [
+      'stopped',
+      [
+        { type: 'start', at: T0, categoryId: CATEGORY },
+        { type: 'stop', at: at(2 * MINUTE) },
+      ],
+    ],
+  ])('clears the category of a %s session and keeps its time', (_n, events) => {
+    const state = run(events)
+    expect(stopwatchReducer(state, { type: 'clearCategory' })).toEqual({
+      ...state,
+      categoryId: null,
+    })
+  })
+
+  it('ignores clearing the category when there is none', () => {
+    const withoutCategory = run([{ type: 'start', at: T0 }])
+    expect(stopwatchReducer(withoutCategory, { type: 'clearCategory' })).toBe(
+      withoutCategory,
+    )
+    expect(stopwatchReducer(IDLE_STOPWATCH, { type: 'clearCategory' })).toBe(
+      IDLE_STOPWATCH,
+    )
+  })
+
   it('resets any state to idle', () => {
     const stopped = run([
       { type: 'start', at: T0 },
@@ -126,6 +188,7 @@ describe('stopwatchReducer', () => {
     expect(state).toEqual({
       status: 'stopped',
       startedAt: T0,
+      categoryId: null,
       pauses: [{ from: T0, to: T0 }],
       endedAt: T0,
     })

@@ -9,22 +9,26 @@ import {
 
 const T0 = Date.UTC(2026, 10, 30, 9, 0, 0)
 const MINUTE = 60_000
+const CATEGORY = '6f1c2b0e-8d4a-4c3b-9e2f-1a2b3c4d5e6f'
 
 const running: StopwatchState = {
   status: 'running',
   startedAt: T0,
   pauses: [{ from: T0 + 5 * MINUTE, to: T0 + 7 * MINUTE }],
+  categoryId: CATEGORY,
 }
 const paused: StopwatchState = {
   status: 'paused',
   startedAt: T0,
   pauses: [],
+  categoryId: null,
   pausedAt: T0 + 10 * MINUTE,
 }
 const stopped: StopwatchState = {
   status: 'stopped',
   startedAt: T0,
   pauses: [{ from: T0 + MINUTE, to: T0 + 2 * MINUTE }],
+  categoryId: CATEGORY,
   endedAt: T0 + 30 * MINUTE,
 }
 
@@ -131,6 +135,38 @@ describe('parseStoredTimer', () => {
     ['a pausedAt before the start', { ...paused, pausedAt: T0 - 1 }],
   ])('treats %s as idle', (_name, stopwatch) => {
     expect(parseStoredTimer(stored(stopwatch))).toEqual(IDLE_STOPWATCH)
+  })
+
+  it.each([
+    ['running', running],
+    ['paused', paused],
+    ['stopped', stopped],
+  ])(
+    'reads a %s stopwatch stored without a category as "Sin categoría"',
+    (_name, state) => {
+      const legacy = Object.fromEntries(
+        Object.entries(state).filter(([key]) => key !== 'categoryId'),
+      )
+      expect(parseStoredTimer(stored(legacy))).toEqual({
+        ...state,
+        categoryId: null,
+      })
+    },
+  )
+
+  it('keeps a stored category', () => {
+    expect(parseStoredTimer(stored(stopped))).toEqual(stopped)
+  })
+
+  it.each([
+    ['a text that is not a uuid', 'study'],
+    ['a number', 42],
+    ['an empty string', ''],
+  ])('keeps the session but drops %s as category', (_name, categoryId) => {
+    expect(parseStoredTimer(stored({ ...running, categoryId }))).toEqual({
+      ...running,
+      categoryId: null,
+    })
   })
 
   it('drops unknown fields', () => {

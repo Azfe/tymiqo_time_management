@@ -9,6 +9,7 @@ import {
   subscribeTimer,
 } from '@/hooks/timer-store'
 import { useNow } from '@/hooks/use-now'
+import { resolveCategoryId } from '@/lib/categories'
 import { getFocusMinutes, shouldDiscardSession } from '@/lib/time/session'
 import {
   getElapsedSeconds,
@@ -22,6 +23,7 @@ const OFFLINE_MESSAGE =
   'No hemos podido guardar la sesión. Revisa tu conexión; tu tiempo sigue aquí.'
 const SAVE_FAILED_ANNOUNCEMENT =
   'No hemos podido guardar la sesión. Puedes reintentarlo.'
+const WITHOUT_CATEGORY_HINT = 'Reintenta para guardarla sin categoría.'
 
 async function trySaveSession(
   input: SaveSessionInput,
@@ -38,6 +40,13 @@ export type Stopwatch = {
   /** `null` until `localStorage` has been read (render a skeleton). */
   state: StopwatchState | null
   elapsedSeconds: number
+  /**
+   * Category shown in the select: the active session's one, or the choice
+   * for the next session while idle. Always one of `categories` or `null`.
+   */
+  categoryId: string | null
+  /** Chooses the category of the next session (ignored unless idle). */
+  selectCategory: (categoryId: string | null) => void
   isSaving: boolean
   /** Last state change or save result, for one `aria-live` region. */
   announcement: string
@@ -50,11 +59,15 @@ export type Stopwatch = {
 }
 
 /**
- * Free stopwatch (RF-06, RF-07, RF-09). The state lives in `tymiqo:timer`;
- * this hook only handles side effects (storage, saving, toasts) and derives
- * the displayed time from timestamps with `getElapsedSeconds`.
+ * Free stopwatch (RF-05, RF-06, RF-07, RF-09). The state lives in
+ * `tymiqo:timer`; this hook only handles side effects (storage, saving,
+ * toasts) and derives the displayed time from timestamps with
+ * `getElapsedSeconds`. `categories` are the user's current categories: a
+ * category that is not among them is shown and saved as "Sin categoría".
  */
-export function useStopwatch(): Stopwatch {
+export function useStopwatch(
+  categories: ReadonlyArray<{ id: string }>,
+): Stopwatch {
   const state = useSyncExternalStore(
     subscribeTimer,
     getTimerSnapshot,
@@ -64,6 +77,21 @@ export function useStopwatch(): Stopwatch {
   const [isSaving, startTransition] = useTransition()
   const [announcement, setAnnouncement] = useState('')
   const savingRef = useRef(false)
+
+  // The choice for the next session lives in memory: an idle timer is not
+  // stored (ADR-0006). Once a session starts, its category is stored with
+  // it; the idle choice follows it, so after saving (or after restoring a
+  // session on reload) the next session keeps the same category.
+  const [idleCategoryId, setIdleCategoryId] = useState<string | null>(null)
+  const sessionCategoryId =
+    state && state.status !== 'idle' ? state.categoryId : undefined
+  if (sessionCategoryId !== undefined && sessionCategoryId !== idleCategoryId) {
+    setIdleCategoryId(sessionCategoryId)
+  }
+  const categoryId = resolveCategoryId(
+    sessionCategoryId === undefined ? idleCategoryId : sessionCategoryId,
+    categories,
+  )
 
   const elapsedSeconds = state ? getElapsedSeconds(state, new Date(now)) : 0
 
@@ -76,28 +104,34 @@ export function useStopwatch(): Stopwatch {
       const result = await trySaveSession({
         ...times,
         mode: 'free',
-        categoryId: null,
+        categoryId: resolveCategoryId(stopped.categoryId, categories),
       })
       savingRef.current = false
+      // Another tab may have started a new session meanwhile: only change
+      // the one that was being saved.
+      const current = getTimerSnapshot()
+      const isStillStored =
+        current.status === 'stopped' && current.startedAt === stopped.startedAt
 
       if (!result.ok) {
         // The stopped session stays stored, so no time is lost.
+        const categoryGone = Boolean(result.fieldErrors?.categoryId)
+        if (categoryGone && isStillStored) {
+          dispatchTimer({ type: 'clearCategory' })
+        }
         toast.error(result.error, {
+          description: categoryGone ? WITHOUT_CATEGORY_HINT : undefined,
           action: { label: 'Reintentar', onClick: retrySave },
         })
-        setAnnouncement(SAVE_FAILED_ANNOUNCEMENT)
+        setAnnouncement(
+          categoryGone
+            ? `${result.error}. ${WITHOUT_CATEGORY_HINT}`
+            : SAVE_FAILED_ANNOUNCEMENT,
+        )
         return
       }
 
-      // Another tab may have started a new session meanwhile: only clear
-      // the one that was saved.
-      const current = getTimerSnapshot()
-      if (
-        current.status === 'stopped' &&
-        current.startedAt === stopped.startedAt
-      ) {
-        dispatchTimer({ type: 'reset' })
-      }
+      if (isStillStored) dispatchTimer({ type: 'reset' })
       const message = `Sesión guardada · ${getFocusMinutes(result.data.durationSeconds)} min de foco`
       toast.success(message)
       setAnnouncement(message)
@@ -108,8 +142,12 @@ export function useStopwatch(): Stopwatch {
     save(getTimerSnapshot())
   }
 
+  function selectCategory(nextCategoryId: string | null) {
+    if (getTimerSnapshot().status === 'idle') setIdleCategoryId(nextCategoryId)
+  }
+
   function start() {
-    dispatchTimer({ type: 'start', at: Date.now() })
+    dispatchTimer({ type: 'start', at: Date.now(), categoryId })
     setAnnouncement('Cronómetro en marcha')
   }
 
@@ -145,6 +183,8 @@ export function useStopwatch(): Stopwatch {
   return {
     state,
     elapsedSeconds,
+    categoryId,
+    selectCategory,
     isSaving,
     announcement,
     start,
