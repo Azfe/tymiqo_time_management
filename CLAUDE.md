@@ -93,8 +93,8 @@ Work epic by epic, in this order. E1 blocks everything with data; E2 and the set
 | --- | --- | --- | --- | --- |
 | E0. Setup and agents | #2 | Next.js, Supabase schema + RLS, Vercel, agent files | Test requirements | — (done) |
 | E1. Authentication | #3 | Sign up, log in, log out, protected routes | RF-01 – RF-03 | `feat/auth` |
-| E2. Categories | #4 | Category CRUD with colour | RF-04, RF-05 | `feat/categories` |
-| E3. Stopwatch | #5 | Start, pause, resume, stop, save, restore on reload | RF-06 – RF-09 | `feat/stopwatch` |
+| E2. Categories | #4 | Category CRUD with colour; delete rule of RF-05 | RF-04, RF-05 | `feat/categories` |
+| E3. Stopwatch | #5 | Start, pause, resume, stop, save, restore on reload; choose the session category | RF-05 (assignment), RF-06 – RF-09 | `feat/stopwatch` |
 | E4. Pomodoro | #6 | Focus/break cycles, settings, notices | RF-10 – RF-13 | `feat/pomodoro` |
 | E5. History | #7 | List, filters, delete | RF-14 – RF-16 | `feat/history` |
 | E6. Statistics | #8 | Totals, 7-day chart, split by category, streak | RF-17 – RF-20 | `feat/stats` |

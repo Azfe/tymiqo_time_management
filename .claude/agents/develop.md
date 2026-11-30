@@ -65,6 +65,7 @@ pages & components ──► hooks ──► lib/time
 
 ```ts
 import 'server-only'
+import { reportUnexpectedError } from '@/lib/db-errors'
 import { createClient } from '@/lib/supabase/server'
 
 export async function getCategories() {
@@ -73,7 +74,10 @@ export async function getCategories() {
     .from('categories')
     .select('id, name, color')
     .order('name')
-  if (error) throw new Error('No se han podido cargar las categorías')
+  if (error) {
+    reportUnexpectedError('getCategories', error)
+    throw new Error('No se han podido cargar las categorías')
+  }
   return data
 }
 ```
