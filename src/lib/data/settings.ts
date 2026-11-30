@@ -17,6 +17,9 @@ export type UserSettings = {
   timezone: string
 }
 
+/** Daily and weekly goals in minutes; `null` means no goal. */
+export type Goals = Pick<UserSettings, 'dailyGoalMinutes' | 'weeklyGoalMinutes'>
+
 export const DEFAULT_SETTINGS: UserSettings = {
   pomodoro: { ...POMODORO_DEFAULTS },
   dailyGoalMinutes: null,

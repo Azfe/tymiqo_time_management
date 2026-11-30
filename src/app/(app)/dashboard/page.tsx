@@ -52,6 +52,7 @@ async function TimeSummary() {
   return (
     <PeriodTotals
       totals={totals}
+      goals={settings}
       footer={
         <Link
           href="/stats"
