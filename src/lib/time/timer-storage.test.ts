@@ -5,10 +5,13 @@ import {
   type StopwatchState,
 } from '@/lib/time/stopwatch'
 import {
+  IDLE_TIMER,
   TIMER_STORAGE_KEY,
   TIMER_STORAGE_VERSION,
+  isTimerActive,
   parseStoredTimer,
   serializeTimer,
+  type TimerState,
 } from '@/lib/time/timer-storage'
 
 const T0 = Date.UTC(2026, 10, 30, 9, 0, 0)
@@ -39,6 +42,16 @@ const stopped: StopwatchState = {
   endedAt: T0 + 30 * MINUTE,
 }
 
+function free(stopwatch: StopwatchState): TimerState {
+  return { mode: 'free', stopwatch }
+}
+
+/** The stored stopwatch, or the whole timer if it is not a stopwatch. */
+function readStopwatch(raw: string | null): StopwatchState | TimerState {
+  const timer = parseStoredTimer(raw)
+  return timer.mode === 'free' ? timer.stopwatch : timer
+}
+
 function stored(stopwatch: unknown, extra: Record<string, unknown> = {}) {
   return JSON.stringify({ version: 1, mode: 'free', stopwatch, ...extra })
 }
@@ -52,11 +65,12 @@ describe('timer storage constants', () => {
 
 describe('serializeTimer', () => {
   it('removes the key for an idle timer', () => {
-    expect(serializeTimer(IDLE_STOPWATCH)).toBeNull()
+    expect(serializeTimer(IDLE_TIMER)).toBeNull()
+    expect(serializeTimer(free(IDLE_STOPWATCH))).toBeNull()
   })
 
   it('stores the version, the mode and the stopwatch', () => {
-    expect(JSON.parse(serializeTimer(running) ?? '')).toEqual({
+    expect(JSON.parse(serializeTimer(free(running)) ?? '')).toEqual({
       version: 1,
       mode: 'free',
       stopwatch: running,
@@ -65,16 +79,21 @@ describe('serializeTimer', () => {
 })
 
 describe('parseStoredTimer', () => {
+  it('returns a stored stopwatch in free mode', () => {
+    expect(parseStoredTimer(stored(running))).toEqual(free(running))
+    expect(parseStoredTimer(null)).toEqual(IDLE_TIMER)
+  })
+
   it.each([
     ['running', running],
     ['paused', paused],
     ['stopped', stopped],
   ])('round-trips a %s stopwatch', (_name, state) => {
-    expect(parseStoredTimer(serializeTimer(state))).toEqual(state)
+    expect(readStopwatch(serializeTimer(free(state)))).toEqual(state)
   })
 
   it('treats a missing value as idle', () => {
-    expect(parseStoredTimer(null)).toEqual(IDLE_STOPWATCH)
+    expect(readStopwatch(null)).toEqual(IDLE_STOPWATCH)
   })
 
   it.each([
@@ -84,20 +103,20 @@ describe('parseStoredTimer', () => {
     ['null', 'null'],
     ['an array', '[]'],
   ])('treats %s as idle', (_name, raw) => {
-    expect(parseStoredTimer(raw)).toEqual(IDLE_STOPWATCH)
+    expect(readStopwatch(raw)).toEqual(IDLE_STOPWATCH)
   })
 
   it('treats another version as idle', () => {
-    expect(parseStoredTimer(stored(running, { version: 2 }))).toEqual(
+    expect(readStopwatch(stored(running, { version: 2 }))).toEqual(
       IDLE_STOPWATCH,
     )
     expect(
-      parseStoredTimer(JSON.stringify({ startedAt: T0, pauses: [] })),
+      readStopwatch(JSON.stringify({ startedAt: T0, pauses: [] })),
     ).toEqual(IDLE_STOPWATCH)
   })
 
   it('treats another mode as idle', () => {
-    expect(parseStoredTimer(stored(running, { mode: 'pomodoro' }))).toEqual(
+    expect(readStopwatch(stored(running, { mode: 'pomodoro' }))).toEqual(
       IDLE_STOPWATCH,
     )
   })
@@ -112,7 +131,7 @@ describe('parseStoredTimer', () => {
     ['a paused state without pausedAt', { ...running, status: 'paused' }],
     ['a stopped state without endedAt', { ...running, status: 'stopped' }],
   ])('treats %s as idle', (_name, stopwatch) => {
-    expect(parseStoredTimer(stored(stopwatch))).toEqual(IDLE_STOPWATCH)
+    expect(readStopwatch(stored(stopwatch))).toEqual(IDLE_STOPWATCH)
   })
 
   it.each([
@@ -141,7 +160,7 @@ describe('parseStoredTimer', () => {
     ],
     ['a pausedAt before the start', { ...paused, pausedAt: T0 - 1 }],
   ])('treats %s as idle', (_name, stopwatch) => {
-    expect(parseStoredTimer(stored(stopwatch))).toEqual(IDLE_STOPWATCH)
+    expect(readStopwatch(stored(stopwatch))).toEqual(IDLE_STOPWATCH)
   })
 
   it.each([
@@ -154,7 +173,7 @@ describe('parseStoredTimer', () => {
       const legacy = Object.fromEntries(
         Object.entries(state).filter(([key]) => key !== 'categoryId'),
       )
-      expect(parseStoredTimer(stored(legacy))).toEqual({
+      expect(readStopwatch(stored(legacy))).toEqual({
         ...state,
         categoryId: null,
       })
@@ -162,7 +181,7 @@ describe('parseStoredTimer', () => {
   )
 
   it('keeps a stored category', () => {
-    expect(parseStoredTimer(stored(stopped))).toEqual(stopped)
+    expect(readStopwatch(stored(stopped))).toEqual(stopped)
   })
 
   it.each([
@@ -170,7 +189,7 @@ describe('parseStoredTimer', () => {
     ['a number', 42],
     ['an empty string', ''],
   ])('keeps the session but drops %s as category', (_name, categoryId) => {
-    expect(parseStoredTimer(stored({ ...running, categoryId }))).toEqual({
+    expect(readStopwatch(stored({ ...running, categoryId }))).toEqual({
       ...running,
       categoryId: null,
     })
@@ -186,13 +205,13 @@ describe('parseStoredTimer', () => {
       const legacy = Object.fromEntries(
         Object.entries(state).filter(([key]) => key !== 'note'),
       )
-      expect(parseStoredTimer(stored(legacy))).toEqual({ ...state, note: '' })
+      expect(readStopwatch(stored(legacy))).toEqual({ ...state, note: '' })
     },
   )
 
   it('keeps a stored note, even one longer than 280 characters', () => {
     const note = 'a'.repeat(281)
-    expect(parseStoredTimer(stored({ ...stopped, note }))).toEqual({
+    expect(readStopwatch(stored({ ...stopped, note }))).toEqual({
       ...stopped,
       note,
     })
@@ -200,7 +219,7 @@ describe('parseStoredTimer', () => {
 
   it('caps a huge stored note', () => {
     const note = 'a'.repeat(MAX_DRAFT_NOTE_LENGTH + 1)
-    expect(parseStoredTimer(stored({ ...running, note }))).toEqual({
+    expect(readStopwatch(stored({ ...running, note }))).toEqual({
       ...running,
       note: note.slice(0, MAX_DRAFT_NOTE_LENGTH),
     })
@@ -211,15 +230,29 @@ describe('parseStoredTimer', () => {
     ['null', null],
     ['an object', { text: 'Tema 3' }],
   ])('keeps the session but drops %s as note', (_name, note) => {
-    expect(parseStoredTimer(stored({ ...running, note }))).toEqual({
+    expect(readStopwatch(stored({ ...running, note }))).toEqual({
       ...running,
       note: '',
     })
   })
 
   it('drops unknown fields', () => {
-    expect(parseStoredTimer(stored({ ...running, userId: 'someone' }))).toEqual(
+    expect(readStopwatch(stored({ ...running, userId: 'someone' }))).toEqual(
       running,
     )
+  })
+})
+
+describe('isTimerActive', () => {
+  it('is false for an idle stopwatch', () => {
+    expect(isTimerActive(IDLE_TIMER)).toBe(false)
+  })
+
+  it.each([
+    ['running', running],
+    ['paused', paused],
+    ['stopped', stopped],
+  ])('is true for a %s stopwatch', (_name, state) => {
+    expect(isTimerActive(free(state))).toBe(true)
   })
 })

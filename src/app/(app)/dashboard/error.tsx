@@ -8,7 +8,7 @@ type DashboardErrorProps = {
 }
 
 /**
- * Shown when the dashboard data (the user's categories) cannot be loaded.
+ * Shown when the dashboard data (the user's categories and settings) cannot be loaded.
  * A running session is not lost: it stays in `localStorage` and comes back
  * on retry.
  */
@@ -22,7 +22,7 @@ export default function DashboardError({ retry }: DashboardErrorProps) {
             No se ha podido cargar el panel
           </h2>
           <p className="text-muted-foreground">
-            Tu cronómetro sigue guardado. Inténtalo de nuevo.
+            Tu temporizador sigue guardado. Inténtalo de nuevo.
           </p>
         </div>
         <Button className="h-11 px-5" onClick={() => retry()}>

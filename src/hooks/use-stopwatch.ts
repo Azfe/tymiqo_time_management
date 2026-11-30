@@ -3,9 +3,10 @@ import { toast } from 'sonner'
 import { saveSession, type SavedSession } from '@/actions/sessions'
 import type { ActionResult } from '@/actions/result'
 import {
-  dispatchTimer,
+  dispatchStopwatch,
   getServerTimerSnapshot,
   getTimerSnapshot,
+  selectStopwatch,
   subscribeTimer,
 } from '@/hooks/timer-store'
 import { useNow } from '@/hooks/use-now'
@@ -44,6 +45,10 @@ async function trySaveSession(
     // The request itself failed (offline, server unreachable).
     return { ok: false, error: OFFLINE_MESSAGE }
   }
+}
+
+function getStopwatch(): StopwatchState {
+  return selectStopwatch(getTimerSnapshot())
 }
 
 export type Stopwatch = {
@@ -95,11 +100,12 @@ export function useStopwatch(
   categories: ReadonlyArray<{ id: string }>,
   { onInvalidNote }: StopwatchOptions = {},
 ): Stopwatch {
-  const state = useSyncExternalStore(
+  const timer = useSyncExternalStore(
     subscribeTimer,
     getTimerSnapshot,
     getServerTimerSnapshot,
   )
+  const state = timer ? selectStopwatch(timer) : null
   const now = useNow(state?.status === 'running')
   const [isSaving, startTransition] = useTransition()
   const [announcement, setAnnouncement] = useState('')
@@ -154,7 +160,7 @@ export function useStopwatch(
       savingRef.current = false
       // Another tab may have started a new session meanwhile: only change
       // the one that was being saved.
-      const current = getTimerSnapshot()
+      const current = getStopwatch()
       const isStillStored =
         current.status === 'stopped' && current.startedAt === stopped.startedAt
 
@@ -168,7 +174,7 @@ export function useStopwatch(
         }
         const categoryGone = Boolean(result.fieldErrors?.categoryId)
         if (categoryGone && isStillStored) {
-          dispatchTimer({ type: 'clearCategory' })
+          dispatchStopwatch({ type: 'clearCategory' })
         }
         toast.error(result.error, {
           description: categoryGone ? WITHOUT_CATEGORY_HINT : undefined,
@@ -182,7 +188,7 @@ export function useStopwatch(
         return
       }
 
-      if (isStillStored) dispatchTimer({ type: 'reset' })
+      if (isStillStored) dispatchStopwatch({ type: 'reset' })
       setServerNoteError(undefined)
       const message = `Sesión guardada · ${getFocusMinutes(result.data.durationSeconds)} min de foco`
       toast.success(message)
@@ -191,46 +197,51 @@ export function useStopwatch(
   }
 
   function retrySave() {
-    save(getTimerSnapshot())
+    save(getStopwatch())
   }
 
   function selectCategory(nextCategoryId: string | null) {
-    if (getTimerSnapshot().status === 'idle') setIdleCategoryId(nextCategoryId)
+    if (getStopwatch().status === 'idle') setIdleCategoryId(nextCategoryId)
   }
 
   function setNote(nextNote: string) {
     setServerNoteError(undefined)
-    if (getTimerSnapshot().status === 'idle') {
+    if (getStopwatch().status === 'idle') {
       setIdleNote(capDraftNote(nextNote))
     } else {
-      dispatchTimer({ type: 'setNote', note: nextNote })
+      dispatchStopwatch({ type: 'setNote', note: nextNote })
     }
   }
 
   function start() {
-    dispatchTimer({ type: 'start', at: Date.now(), categoryId, note: idleNote })
+    dispatchStopwatch({
+      type: 'start',
+      at: Date.now(),
+      categoryId,
+      note: idleNote,
+    })
     // The note now belongs to the session; the next one starts empty.
     setIdleNote('')
     setAnnouncement('Cronómetro en marcha')
   }
 
   function pause() {
-    dispatchTimer({ type: 'pause', at: Date.now() })
+    dispatchStopwatch({ type: 'pause', at: Date.now() })
     setAnnouncement('Cronómetro en pausa')
   }
 
   function resume() {
-    dispatchTimer({ type: 'resume', at: Date.now() })
+    dispatchStopwatch({ type: 'resume', at: Date.now() })
     setAnnouncement('Cronómetro en marcha')
   }
 
   function stop() {
-    const stopped = dispatchTimer({ type: 'stop', at: Date.now() })
+    const stopped = dispatchStopwatch({ type: 'stop', at: Date.now() })
     if (stopped.status !== 'stopped') return
 
     const seconds = getElapsedSeconds(stopped, new Date(stopped.endedAt))
     if (shouldDiscardSession(seconds)) {
-      dispatchTimer({ type: 'reset' })
+      dispatchStopwatch({ type: 'reset' })
       setServerNoteError(undefined)
       toast.info(SHORT_SESSION_MESSAGE)
       setAnnouncement(SHORT_SESSION_MESSAGE)
@@ -240,7 +251,7 @@ export function useStopwatch(
   }
 
   function discard() {
-    dispatchTimer({ type: 'reset' })
+    dispatchStopwatch({ type: 'reset' })
     setServerNoteError(undefined)
     setAnnouncement('Sesión descartada')
   }
