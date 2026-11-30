@@ -1,0 +1,35 @@
+import { describe, expect, it } from 'vitest'
+import { formatClock, formatSpokenDuration } from '@/lib/time/format'
+
+describe('formatClock', () => {
+  it.each([
+    [0, '00:00:00'],
+    [59, '00:00:59'],
+    [60, '00:01:00'],
+    [3599, '00:59:59'],
+    [3600, '01:00:00'],
+    [36_000 + 61, '10:01:01'],
+    [100 * 3600, '100:00:00'],
+    [12.9, '00:00:12'],
+    [-5, '00:00:00'],
+  ])('formats %d s as %s', (seconds, expected) => {
+    expect(formatClock(seconds)).toBe(expected)
+  })
+})
+
+describe('formatSpokenDuration', () => {
+  it.each([
+    [0, '0 segundos'],
+    [1, '1 segundo'],
+    [45, '45 segundos'],
+    [60, '1 minuto'],
+    [61, '1 minuto y 1 segundo'],
+    [125, '2 minutos y 5 segundos'],
+    [3600, '1 hora'],
+    [3600 + 300, '1 hora y 5 minutos'],
+    [2 * 3600 + 5 * 60 + 3, '2 horas, 5 minutos y 3 segundos'],
+    [3600 + 1, '1 hora y 1 segundo'],
+  ])('says %d s as "%s"', (seconds, expected) => {
+    expect(formatSpokenDuration(seconds)).toBe(expected)
+  })
+})

@@ -1,4 +1,4 @@
-| CP-08 | 2026-11-30 | Vercel preview (feat/categories) | ✅ | Deleting "Lectura" kept its 3 sessions with category_id = null (Table Editor); seed re-run afterwards || CP-03 | 2026-11-30 | Vercel preview (feat/categories) | ✅ | "prueba" rejected after creating "Prueba"; error shown under the name field. Empty name, edit and delete (RF-04) also checked |# Testing
+# Testing
 
 How Tymiqo is tested, and the record of the manual test runs.
 
@@ -60,52 +60,52 @@ There are no React component tests ([ADR-0017](adr/0017-no-react-component-tests
 
 ## Accessibility, responsive and console
 
-| ID    | Check                                                | Expected result                                          |
-| ----- | ---------------------------------------------------- | -------------------------------------------------------- |
-| UX-01 | 2026-11-30                                           | Vercel preview (feat/categories)                         | ✅  | E1 screens on feat/auth (2026-11-29); /categories: new category dialog, colour picker with arrow keys, Enter to save, Esc to close                        |
-| UX-02 | Screen reader (NVDA or Narrator) on the timer        | Announces phase changes and saves, not every second      |
-| UX-03 | Contrast with Lighthouse or DevTools                 | Normal text ≥ 4.5:1; `#4788F5` never used as text colour |
-| UX-04 | 2026-11-30                                           | Vercel preview (feat/categories)                         | ✅  | E1 screens on feat/auth (2026-11-29), "Estadísticas" fits at 360 px; /categories: swatches wrap and dialogs fit at 360 px. Empty state checked with demo2 |
-| UX-05 | Browser console in production on every screen        | No errors or hydration warnings                          |
-| UX-06 | Lighthouse (mobile) on the landing and the dashboard | Accessibility ≥ 90; no serious performance issues        |
+| ID    | Check                                                                       | Expected result                                                       |
+| ----- | --------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| UX-01 | Use every screen with the keyboard only (Tab, Shift+Tab, Enter, Space, Esc) | Everything works; focus always visible; dialogs return focus on close |
+| UX-02 | Screen reader (NVDA or Narrator) on the timer                               | Announces phase changes and saves, not every second                   |
+| UX-03 | Contrast with Lighthouse or DevTools                                        | Normal text ≥ 4.5:1; `#4788F5` never used as text colour              |
+| UX-04 | Widths of 360, 768 and 1280 px                                              | No horizontal overflow; bottom bar on mobile, sidebar from `md`       |
+| UX-05 | Browser console in production on every screen                               | No errors or hydration warnings                                       |
+| UX-06 | Lighthouse (mobile) on the landing and the dashboard                        | Accessibility ≥ 90; no serious performance issues                     |
 
 ## Execution log
 
 Filled in when each epic is closed (in its pull request) and before delivery. Result: ✅ pass · ❌ fail · ⏭️ skipped (scope cut, see the epic issue).
 
-| ID    | Date       | Environment                | Result | Notes                                                                                                                               |
-| ----- | ---------- | -------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| CP-01 | 2026-11-29 | Vercel preview (feat/auth) | ✅     | Lands on "Tu panel"                                                                                                                 |
-| CP-02 | 2026-11-29 | Vercel preview (feat/auth) | ✅     |                                                                                                                                     |
-| CP-03 |            |                            |        |                                                                                                                                     |
-| CP-04 |            |                            |        |                                                                                                                                     |
-| CP-05 |            |                            |        |                                                                                                                                     |
-| CP-06 |            |                            |        |                                                                                                                                     |
-| CP-07 |            |                            |        |                                                                                                                                     |
-| CP-08 |            |                            |        |                                                                                                                                     |
-| CP-09 |            |                            |        |                                                                                                                                     |
-| CP-10 | 2026-11-29 | Supabase (RLS script)      | ✅     | E1 scope: B cannot read, edit, delete or reference A's categories/sessions (insert rejected with 42501). Re-check in the UI from E2 |
-| CP-11 | 2026-11-29 | Production (www.tymiqo.es) | ✅     | E1 smoke test after merging PR #15: loads in incognito without Vercel login; login and logout work                                  |
-| CP-12 | 2026-11-29 | Vercel preview (feat/auth) | ✅     |                                                                                                                                     |
-| CP-13 | 2026-11-29 | Vercel preview (feat/auth) | ✅     |                                                                                                                                     |
-| CP-14 |            |                            |        |                                                                                                                                     |
-| CP-15 |            |                            |        |                                                                                                                                     |
-| CP-16 |            |                            |        |                                                                                                                                     |
-| CP-17 |            |                            |        |                                                                                                                                     |
-| CP-18 |            |                            |        |                                                                                                                                     |
-| CP-19 |            |                            |        |                                                                                                                                     |
-| CP-20 |            |                            |        |                                                                                                                                     |
-| CP-21 |            |                            |        |                                                                                                                                     |
-| CP-22 |            |                            |        |                                                                                                                                     |
-| CP-23 |            |                            |        |                                                                                                                                     |
-| CP-24 |            |                            |        |                                                                                                                                     |
-| CP-25 |            |                            |        |                                                                                                                                     |
-| CP-26 |            |                            |        |                                                                                                                                     |
-| CP-27 |            |                            |        |                                                                                                                                     |
-| CP-28 |            |                            |        |                                                                                                                                     |
-| UX-01 | 2026-11-29 | Vercel preview (feat/auth) | ✅     | E1 screens: landing, sign-up, login, navigation                                                                                     |
-| UX-02 |            |                            |        |                                                                                                                                     |
-| UX-03 |            |                            |        |                                                                                                                                     |
-| UX-04 | 2026-11-29 | Vercel preview (feat/auth) | ✅     | E1 screens; "Estadísticas" fits at 360 px                                                                                           |
-| UX-05 |            |                            |        |                                                                                                                                     |
-| UX-06 |            |                            |        |                                                                                                                                     |
+| ID    | Date       | Environment                      | Result | Notes                                                                                                                                                                       |
+| ----- | ---------- | -------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CP-01 | 2026-11-29 | Vercel preview (feat/auth)       | ✅     | Lands on "Tu panel"                                                                                                                                                         |
+| CP-02 | 2026-11-29 | Vercel preview (feat/auth)       | ✅     |                                                                                                                                                                             |
+| CP-03 | 2026-11-30 | Vercel preview (feat/categories) | ✅     | "prueba" rejected after creating "Prueba"; error shown under the name field. Empty name, edit and delete (RF-04) also checked                                               |
+| CP-04 | 2026-11-30 | Vercel preview (feat/stopwatch)  | ✅     | Saved with the chosen category, mode free and the pause excluded from the duration                                                                                          |
+| CP-05 | 2026-11-30 | Vercel preview (feat/stopwatch)  | ✅     | 30 s session discarded with the notice; no row created                                                                                                                      |
+| CP-06 | 2026-11-30 | Vercel preview (feat/stopwatch)  | ✅     | Running and paused states restored with the correct time after reload                                                                                                       |
+| CP-07 |            |                                  |        |                                                                                                                                                                             |
+| CP-08 | 2026-11-30 | Vercel preview (feat/categories) | ✅     | Deleting "Lectura" kept its 3 sessions with category_id = null (Table Editor); seed re-run afterwards                                                                       |
+| CP-09 |            |                                  |        |                                                                                                                                                                             |
+| CP-10 | 2026-11-29 | Supabase (RLS script)            | ✅     | E1 scope: B cannot read, edit, delete or reference A's categories/sessions (insert rejected with 42501). Re-check in the UI from E2                                         |
+| CP-11 | 2026-11-30 | Production (www.tymiqo.es)       | ✅     | E1 smoke test after PR #15 (2026-11-29): loads in incognito, login and logout work. E2 smoke test after PR #16: loads in incognito; create, edit and delete a category work |
+| CP-12 | 2026-11-29 | Vercel preview (feat/auth)       | ✅     |                                                                                                                                                                             |
+| CP-13 | 2026-11-29 | Vercel preview (feat/auth)       | ✅     |                                                                                                                                                                             |
+| CP-14 | 2026-11-30 | Vercel preview (feat/stopwatch)  | ✅     | Time exact after several minutes in a background tab                                                                                                                        |
+| CP-15 | 2026-11-30 | Vercel preview (feat/stopwatch)  | ✅     | 281 characters: error, session kept pending and focus on the note; 280 saved after Reintentar                                                                               |
+| CP-16 | 2026-11-30 | Vercel preview (feat/stopwatch)  | ✅     | Offline stop: error toast and card with Reintentar/Descartar, time kept; back online, Reintentar saved the session                                                          |
+| CP-17 |            |                                  |        |                                                                                                                                                                             |
+| CP-18 |            |                                  |        |                                                                                                                                                                             |
+| CP-19 |            |                                  |        |                                                                                                                                                                             |
+| CP-20 |            |                                  |        |                                                                                                                                                                             |
+| CP-21 |            |                                  |        |                                                                                                                                                                             |
+| CP-22 |            |                                  |        |                                                                                                                                                                             |
+| CP-23 |            |                                  |        |                                                                                                                                                                             |
+| CP-24 |            |                                  |        |                                                                                                                                                                             |
+| CP-25 |            |                                  |        |                                                                                                                                                                             |
+| CP-26 |            |                                  |        |                                                                                                                                                                             |
+| CP-27 |            |                                  |        |                                                                                                                                                                             |
+| CP-28 |            |                                  |        |                                                                                                                                                                             |
+| UX-01 | 2026-11-30 | Vercel preview (feat/stopwatch)  | ✅     | E1 screens on feat/auth (2026-11-29); /categories on feat/categories; stopwatch card (select with arrow keys, buttons, note) on feat/stopwatch                              |
+| UX-02 | 2026-11-30 | Vercel preview (feat/stopwatch)  | ✅     | Narrator on the stopwatch: announces start, pause and save, not every second; select and note read with their labels                                                        |
+| UX-03 |            |                                  |        |                                                                                                                                                                             |
+| UX-04 | 2026-11-30 | Vercel preview (feat/stopwatch)  | ✅     | E1 screens on feat/auth (2026-11-29); /categories on feat/categories (swatches wrap, dialogs fit); stopwatch card fits at 360 px. Empty state checked with demo2            |
+| UX-05 |            |                                  |        |                                                                                                                                                                             |
+| UX-06 |            |                                  |        |                                                                                                                                                                             |
