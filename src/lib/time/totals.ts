@@ -1,5 +1,4 @@
-import { addDays, format } from 'date-fns'
-import { getDayKey, parseDayKey } from '@/lib/time/days'
+import { addDaysToKey, getDayKey, parseDayKey } from '@/lib/time/days'
 
 /**
  * Time totals for the statistics (RF-17, RF-18).
@@ -27,16 +26,6 @@ export type DailyTotal = {
 export type PeriodTotals = {
   todaySeconds: number
   weekSeconds: number
-}
-
-const DAY_KEY_FORMAT = 'yyyy-MM-dd'
-
-/**
- * Moves a calendar day by `amount` days. Computed in UTC, where every day
- * lasts 24 h, so DST changes in the user's zone cannot shift the result.
- */
-function addDaysToKey(dayKey: string, amount: number): string {
-  return format(addDays(parseDayKey(dayKey, 'UTC'), amount), DAY_KEY_FORMAT)
 }
 
 /** Monday (`yyyy-MM-dd`) of the week that contains `now` in `timeZone`. */

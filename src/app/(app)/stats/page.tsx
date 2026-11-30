@@ -4,10 +4,14 @@ import Link from 'next/link'
 import { ChartColumn } from 'lucide-react'
 import { EmptyState } from '@/components/layout/empty-state'
 import { PageHeader } from '@/components/layout/page-header'
+import { CategorySplitCard } from '@/components/stats/category-split-card'
+import { CategorySplitSkeleton } from '@/components/stats/category-split-skeleton'
 import { DailyTotalsCard } from '@/components/stats/daily-totals-card'
 import { DailyTotalsSkeleton } from '@/components/stats/daily-totals-skeleton'
 import { PeriodTotals } from '@/components/stats/period-totals'
 import { PeriodTotalsSkeleton } from '@/components/stats/period-totals-skeleton'
+import { StreakCard } from '@/components/stats/streak-card'
+import { StreakSkeleton } from '@/components/stats/streak-skeleton'
 import { buttonVariants } from '@/components/ui/button'
 import { getSettings } from '@/lib/data/settings'
 import { getStatsData } from '@/lib/data/stats'
@@ -32,6 +36,10 @@ export default function StatsPage() {
           <div className="flex flex-col gap-6">
             <PeriodTotalsSkeleton />
             <DailyTotalsSkeleton />
+            <div className="grid items-start gap-6 lg:grid-cols-2">
+              <CategorySplitSkeleton />
+              <StreakSkeleton />
+            </div>
           </div>
         }
       >
@@ -45,7 +53,11 @@ async function StatsContent() {
   const settings = await getSettings()
   // Request time, read after the cookies so it is never prerendered.
   const now = new Date()
-  const stats = await getStatsData(now, settings.timezone)
+  const stats = await getStatsData(
+    now,
+    settings.timezone,
+    settings.dailyGoalMinutes,
+  )
   const hasTime = stats.lastDays.some((day) => day.seconds > 0)
 
   return (
@@ -72,6 +84,13 @@ async function StatsContent() {
           }
         />
       )}
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <CategorySplitCard shares={stats.categorySplit} />
+        <StreakCard
+          streak={stats.streak}
+          dailyGoalMinutes={settings.dailyGoalMinutes}
+        />
+      </div>
     </div>
   )
 }

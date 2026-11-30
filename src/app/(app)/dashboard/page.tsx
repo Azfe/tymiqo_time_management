@@ -9,7 +9,7 @@ import { TimerCardSkeleton } from '@/components/timer/timer-card-skeleton'
 import { buttonVariants } from '@/components/ui/button'
 import { getCategories } from '@/lib/data/categories'
 import { getSettings } from '@/lib/data/settings'
-import { getStatsData } from '@/lib/data/stats'
+import { getPeriodTotalsData } from '@/lib/data/stats'
 import { cn } from '@/lib/utils'
 
 export const metadata: Metadata = {
@@ -48,7 +48,7 @@ async function TimeSummary() {
   const settings = await getSettings()
   // Request time, read after the cookies so it is never prerendered.
   const now = new Date()
-  const { totals } = await getStatsData(now, settings.timezone)
+  const totals = await getPeriodTotalsData(now, settings.timezone)
   return (
     <PeriodTotals
       totals={totals}

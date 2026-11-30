@@ -1,5 +1,5 @@
 import { TZDate } from '@date-fns/tz'
-import { format, subDays } from 'date-fns'
+import { addDays, format, subDays } from 'date-fns'
 import { es } from 'date-fns/locale'
 
 const DAY_KEY_FORMAT = 'yyyy-MM-dd'
@@ -18,6 +18,14 @@ function inTimeZone(instant: Instant, timeZone: string): TZDate {
 export function parseDayKey(dayKey: string, timeZone: string): TZDate {
   const [year, month, day] = dayKey.split('-').map(Number)
   return new TZDate(year, month - 1, day, timeZone)
+}
+
+/**
+ * Moves a calendar day `yyyy-MM-dd` by `amount` days. Computed in UTC, where
+ * every day lasts 24 h, so DST changes in the user's zone cannot shift it.
+ */
+export function addDaysToKey(dayKey: string, amount: number): string {
+  return format(addDays(parseDayKey(dayKey, 'UTC'), amount), DAY_KEY_FORMAT)
 }
 
 /** Calendar day (`yyyy-MM-dd`) of an instant in the given time zone. */

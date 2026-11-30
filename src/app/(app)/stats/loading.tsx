@@ -1,5 +1,7 @@
+import { CategorySplitSkeleton } from '@/components/stats/category-split-skeleton'
 import { DailyTotalsSkeleton } from '@/components/stats/daily-totals-skeleton'
 import { PeriodTotalsSkeleton } from '@/components/stats/period-totals-skeleton'
+import { StreakSkeleton } from '@/components/stats/streak-skeleton'
 import { Skeleton } from '@/components/ui/skeleton'
 
 export default function StatsLoading() {
@@ -11,6 +13,10 @@ export default function StatsLoading() {
       </div>
       <PeriodTotalsSkeleton />
       <DailyTotalsSkeleton />
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <CategorySplitSkeleton />
+        <StreakSkeleton />
+      </div>
     </div>
   )
 }

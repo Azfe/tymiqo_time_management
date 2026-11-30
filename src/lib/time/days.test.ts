@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  addDaysToKey,
   formatDayHeading,
   formatDayLabel,
   formatDayPhrase,
@@ -35,6 +36,23 @@ describe('getDayKey', () => {
     expect(getDayKey(new Date('2026-11-29T23:30:00Z'), MADRID)).toBe(
       '2026-11-30',
     )
+  })
+})
+
+describe('addDaysToKey', () => {
+  it.each([
+    ['2026-11-30', 1, '2026-12-01'],
+    ['2026-11-30', -1, '2026-11-29'],
+    ['2026-11-30', 0, '2026-11-30'],
+    ['2026-12-31', 1, '2027-01-01'],
+    ['2028-03-01', -1, '2028-02-29'],
+    // Across the 23-hour and 25-hour days in Madrid.
+    ['2026-03-30', -1, '2026-03-29'],
+    ['2026-03-29', 1, '2026-03-30'],
+    ['2026-10-26', -1, '2026-10-25'],
+    ['2026-11-30', -365, '2025-11-30'],
+  ])('%s moved by %i days is %s', (dayKey, amount, expected) => {
+    expect(addDaysToKey(dayKey, amount)).toBe(expected)
   })
 })
 
