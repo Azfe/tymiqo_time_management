@@ -7,6 +7,19 @@ export type SessionMode = (typeof SESSION_MODES)[number]
 
 const INVALID_TIMES_MESSAGE = 'Las horas de la sesión no son válidas'
 
+export const SESSION_NOTE_MAX_LENGTH = 280
+
+/**
+ * Optional note of a session (RF-08), shared by the stopwatch note field and
+ * `saveSession`. It is trimmed and an empty note becomes `null`. The database
+ * has the same limit (`char_length(note) <= 280`).
+ */
+export const sessionNoteSchema = z
+  .string({ error: 'La nota no es válida' })
+  .trim()
+  .max(SESSION_NOTE_MAX_LENGTH, { error: 'Máximo 280 caracteres' })
+  .transform((note) => note || null)
+
 export const saveSessionSchema = z
   .object({
     startedAt: z.iso.datetime({ offset: true, error: INVALID_TIMES_MESSAGE }),
@@ -22,6 +35,7 @@ export const saveSessionSchema = z
       .uuid({ error: 'Esa categoría ya no existe' })
       .nullable()
       .optional(),
+    note: sessionNoteSchema.nullish().transform((note) => note ?? null),
   })
   .superRefine(({ startedAt, endedAt, durationSeconds }, ctx) => {
     const wallMs = Date.parse(endedAt) - Date.parse(startedAt)

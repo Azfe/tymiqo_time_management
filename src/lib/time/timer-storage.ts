@@ -1,13 +1,18 @@
 import { z } from 'zod'
-import { IDLE_STOPWATCH, type StopwatchState } from '@/lib/time/stopwatch'
+import {
+  IDLE_STOPWATCH,
+  capDraftNote,
+  type StopwatchState,
+} from '@/lib/time/stopwatch'
 
 /**
  * The active timer is persisted in one `localStorage` key (ADR-0006):
  *
  *   { "version": 1, "mode": "free", "stopwatch": <StopwatchState> }
  *
- * The stopwatch includes the session's `categoryId` (optional when reading,
- * so states stored by earlier versions of the app still parse).
+ * The stopwatch includes the session's `categoryId` and draft `note`
+ * (optional when reading, so states stored by earlier versions of the app
+ * still parse).
  *
  * `mode` says which timer owns the single active session. The Pomodoro
  * (E4) adds `{ "version": 1, "mode": "pomodoro", "pomodoro": … }` without
@@ -29,18 +34,26 @@ const pausesSchema = z.array(
  */
 const categoryIdSchema = z.uuid().nullable().default(null).catch(null)
 
+/**
+ * States stored before notes existed have no `note`: an empty note. A value
+ * that is not text also becomes empty, and an oversized one is capped.
+ */
+const noteSchema = z.string().transform(capDraftNote).default('').catch('')
+
 const stopwatchSchema = z.discriminatedUnion('status', [
   z.object({
     status: z.literal('running'),
     startedAt: instantSchema,
     pauses: pausesSchema,
     categoryId: categoryIdSchema,
+    note: noteSchema,
   }),
   z.object({
     status: z.literal('paused'),
     startedAt: instantSchema,
     pauses: pausesSchema,
     categoryId: categoryIdSchema,
+    note: noteSchema,
     pausedAt: instantSchema,
   }),
   z.object({
@@ -48,6 +61,7 @@ const stopwatchSchema = z.discriminatedUnion('status', [
     startedAt: instantSchema,
     pauses: pausesSchema,
     categoryId: categoryIdSchema,
+    note: noteSchema,
     endedAt: instantSchema,
   }),
 ])

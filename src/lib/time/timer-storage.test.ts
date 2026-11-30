@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { IDLE_STOPWATCH, type StopwatchState } from '@/lib/time/stopwatch'
+import {
+  IDLE_STOPWATCH,
+  MAX_DRAFT_NOTE_LENGTH,
+  type StopwatchState,
+} from '@/lib/time/stopwatch'
 import {
   TIMER_STORAGE_KEY,
   TIMER_STORAGE_VERSION,
@@ -16,12 +20,14 @@ const running: StopwatchState = {
   startedAt: T0,
   pauses: [{ from: T0 + 5 * MINUTE, to: T0 + 7 * MINUTE }],
   categoryId: CATEGORY,
+  note: 'Repaso del tema 3',
 }
 const paused: StopwatchState = {
   status: 'paused',
   startedAt: T0,
   pauses: [],
   categoryId: null,
+  note: '',
   pausedAt: T0 + 10 * MINUTE,
 }
 const stopped: StopwatchState = {
@@ -29,6 +35,7 @@ const stopped: StopwatchState = {
   startedAt: T0,
   pauses: [{ from: T0 + MINUTE, to: T0 + 2 * MINUTE }],
   categoryId: CATEGORY,
+  note: '',
   endedAt: T0 + 30 * MINUTE,
 }
 
@@ -166,6 +173,47 @@ describe('parseStoredTimer', () => {
     expect(parseStoredTimer(stored({ ...running, categoryId }))).toEqual({
       ...running,
       categoryId: null,
+    })
+  })
+
+  it.each([
+    ['running', running],
+    ['paused', paused],
+    ['stopped', stopped],
+  ])(
+    'reads a %s stopwatch stored without a note as an empty note',
+    (_name, state) => {
+      const legacy = Object.fromEntries(
+        Object.entries(state).filter(([key]) => key !== 'note'),
+      )
+      expect(parseStoredTimer(stored(legacy))).toEqual({ ...state, note: '' })
+    },
+  )
+
+  it('keeps a stored note, even one longer than 280 characters', () => {
+    const note = 'a'.repeat(281)
+    expect(parseStoredTimer(stored({ ...stopped, note }))).toEqual({
+      ...stopped,
+      note,
+    })
+  })
+
+  it('caps a huge stored note', () => {
+    const note = 'a'.repeat(MAX_DRAFT_NOTE_LENGTH + 1)
+    expect(parseStoredTimer(stored({ ...running, note }))).toEqual({
+      ...running,
+      note: note.slice(0, MAX_DRAFT_NOTE_LENGTH),
+    })
+  })
+
+  it.each([
+    ['a number', 42],
+    ['null', null],
+    ['an object', { text: 'Tema 3' }],
+  ])('keeps the session but drops %s as note', (_name, note) => {
+    expect(parseStoredTimer(stored({ ...running, note }))).toEqual({
+      ...running,
+      note: '',
     })
   })
 

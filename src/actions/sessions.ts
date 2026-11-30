@@ -29,7 +29,8 @@ export async function saveSession(
     return fail(INVALID_SESSION_MESSAGE, getFieldErrors(parsed.error))
   }
 
-  const { startedAt, endedAt, durationSeconds, mode, categoryId } = parsed.data
+  const { startedAt, endedAt, durationSeconds, mode, categoryId, note } =
+    parsed.data
   const supabase = await createClient()
   // user_id is set by the database (default auth.uid()), never by the client.
   const { data, error } = await supabase
@@ -40,6 +41,7 @@ export async function saveSession(
       duration_seconds: durationSeconds,
       mode,
       category_id: categoryId ?? null,
+      note,
     })
     .select('id, duration_seconds')
     .single()

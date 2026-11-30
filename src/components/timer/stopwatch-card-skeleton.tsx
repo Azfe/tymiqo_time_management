@@ -1,4 +1,5 @@
 import { CategorySelectSkeleton } from '@/components/categories/category-select-skeleton'
+import { SessionNoteFieldSkeleton } from '@/components/timer/session-note-field-skeleton'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 
@@ -25,6 +26,7 @@ export function StopwatchCardSkeleton() {
           <Skeleton className={`${BLOCK} h-5 w-32`} />
         </div>
         <CategorySelectSkeleton />
+        <SessionNoteFieldSkeleton />
         <div className="flex gap-3">
           <Skeleton
             className={`${BLOCK} h-11 flex-1 rounded-lg sm:w-32 sm:flex-none`}

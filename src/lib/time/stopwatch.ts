@@ -9,12 +9,28 @@ export type Pause = { from: number; to: number }
 /**
  * Fields shared by every active session. `categoryId` is the category chosen
  * when the session started (`null` = "Sin categoría"); it belongs to the
- * session, so it is stored and saved with it.
+ * session, so it is stored and saved with it. `note` is the text typed so
+ * far (`''` = no note); unlike the category it can change at any moment
+ * until the session is saved, and it is validated only when saving.
  */
 type ActiveSession = {
   startedAt: number
   pauses: Pause[]
   categoryId: string | null
+  note: string
+}
+
+/**
+ * Upper bound for the note kept in the timer state. It is well above the
+ * 280 characters a saved note allows, so a note that is too long is kept (and
+ * shown with its error) instead of being silently cut, while a huge paste
+ * cannot fill the storage.
+ */
+export const MAX_DRAFT_NOTE_LENGTH = 2000
+
+/** Caps a draft note to `MAX_DRAFT_NOTE_LENGTH` characters. */
+export function capDraftNote(note: string): string {
+  return note.slice(0, MAX_DRAFT_NOTE_LENGTH)
 }
 
 export type StopwatchState =
@@ -25,13 +41,15 @@ export type StopwatchState =
   | ({ status: 'stopped'; endedAt: number } & ActiveSession)
 
 export type StopwatchEvent =
-  /** A missing `categoryId` means "Sin categoría". */
-  | { type: 'start'; at: number; categoryId?: string | null }
+  /** A missing `categoryId` means "Sin categoría"; a missing `note`, none. */
+  | { type: 'start'; at: number; categoryId?: string | null; note?: string }
   | { type: 'pause'; at: number }
   | { type: 'resume'; at: number }
   | { type: 'stop'; at: number }
   /** The session's category no longer exists: keep the session without it. */
   | { type: 'clearCategory' }
+  /** Replaces the note of the active session. */
+  | { type: 'setNote'; note: string }
   | { type: 'reset' }
 
 export const IDLE_STOPWATCH: StopwatchState = { status: 'idle' }
@@ -59,6 +77,12 @@ export function stopwatchReducer(
       ? state
       : { ...state, categoryId: null }
   }
+  if (event.type === 'setNote') {
+    const note = capDraftNote(event.note)
+    return state.status === 'idle' || state.note === note
+      ? state
+      : { ...state, note }
+  }
 
   switch (state.status) {
     case 'idle':
@@ -68,6 +92,7 @@ export function stopwatchReducer(
             startedAt: event.at,
             pauses: [],
             categoryId: event.categoryId ?? null,
+            note: capDraftNote(event.note ?? ''),
           }
         : state
     case 'running': {
@@ -84,6 +109,7 @@ export function stopwatchReducer(
           startedAt: state.startedAt,
           pauses: state.pauses,
           categoryId: state.categoryId,
+          note: state.note,
           endedAt: at,
         }
       }
@@ -97,6 +123,7 @@ export function stopwatchReducer(
           startedAt: state.startedAt,
           pauses: [...state.pauses, { from: state.pausedAt, to }],
           categoryId: state.categoryId,
+          note: state.note,
         }
       }
       if (event.type === 'stop') {
@@ -107,6 +134,7 @@ export function stopwatchReducer(
           startedAt: state.startedAt,
           pauses: state.pauses,
           categoryId: state.categoryId,
+          note: state.note,
           endedAt: state.pausedAt,
         }
       }

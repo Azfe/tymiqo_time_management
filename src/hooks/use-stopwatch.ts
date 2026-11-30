@@ -12,11 +12,15 @@ import { useNow } from '@/hooks/use-now'
 import { resolveCategoryId } from '@/lib/categories'
 import { getFocusMinutes, shouldDiscardSession } from '@/lib/time/session'
 import {
+  capDraftNote,
   getElapsedSeconds,
   getStoppedSessionTimes,
   type StopwatchState,
 } from '@/lib/time/stopwatch'
-import type { SaveSessionInput } from '@/lib/validation/sessions'
+import {
+  sessionNoteSchema,
+  type SaveSessionInput,
+} from '@/lib/validation/sessions'
 
 const SHORT_SESSION_MESSAGE = 'Sesiones de menos de 1 minuto no se guardan'
 const OFFLINE_MESSAGE =
@@ -24,6 +28,12 @@ const OFFLINE_MESSAGE =
 const SAVE_FAILED_ANNOUNCEMENT =
   'No hemos podido guardar la sesión. Puedes reintentarlo.'
 const WITHOUT_CATEGORY_HINT = 'Reintenta para guardarla sin categoría.'
+const INVALID_NOTE_ANNOUNCEMENT = 'Revisa la nota para poder guardar la sesión.'
+
+/** First validation message of a draft note, if it cannot be saved. */
+function getNoteError(note: string): string | undefined {
+  return sessionNoteSchema.safeParse(note).error?.issues[0]?.message
+}
 
 async function trySaveSession(
   input: SaveSessionInput,
@@ -47,6 +57,15 @@ export type Stopwatch = {
   categoryId: string | null
   /** Chooses the category of the next session (ignored unless idle). */
   selectCategory: (categoryId: string | null) => void
+  /**
+   * Draft note: the active session's one, or the one for the next session
+   * while idle (kept in memory until it starts).
+   */
+  note: string
+  /** Why the note cannot be saved (client or server validation). */
+  noteError: string | undefined
+  /** Edits the note at any moment until the session is saved. */
+  setNote: (note: string) => void
   isSaving: boolean
   /** Last state change or save result, for one `aria-live` region. */
   announcement: string
@@ -58,15 +77,23 @@ export type Stopwatch = {
   discard: () => void
 }
 
+type StopwatchOptions = {
+  /** Called when a save is blocked by an invalid note (e.g. to focus it). */
+  onInvalidNote?: () => void
+}
+
 /**
- * Free stopwatch (RF-05, RF-06, RF-07, RF-09). The state lives in
+ * Free stopwatch (RF-05 – RF-09). The state lives in
  * `tymiqo:timer`; this hook only handles side effects (storage, saving,
  * toasts) and derives the displayed time from timestamps with
  * `getElapsedSeconds`. `categories` are the user's current categories: a
  * category that is not among them is shown and saved as "Sin categoría".
+ * The note is stored with the session and validated with the same schema
+ * as `saveSession` before saving.
  */
 export function useStopwatch(
   categories: ReadonlyArray<{ id: string }>,
+  { onInvalidNote }: StopwatchOptions = {},
 ): Stopwatch {
   const state = useSyncExternalStore(
     subscribeTimer,
@@ -93,11 +120,28 @@ export function useStopwatch(
     categories,
   )
 
+  const [idleNote, setIdleNote] = useState('')
+  const [serverNoteError, setServerNoteError] = useState<string>()
+  const note = state && state.status !== 'idle' ? state.note : idleNote
+  const noteError = getNoteError(note) ?? serverNoteError
+
   const elapsedSeconds = state ? getElapsedSeconds(state, new Date(now)) : 0
+
+  function blockInvalidNote() {
+    setAnnouncement(INVALID_NOTE_ANNOUNCEMENT)
+    onInvalidNote?.()
+  }
 
   function save(stopped: StopwatchState) {
     const times = getStoppedSessionTimes(stopped)
     if (stopped.status !== 'stopped' || !times || savingRef.current) return
+    // The note's error is already shown next to the field; the session
+    // stays stored until the note is fixed.
+    const parsedNote = sessionNoteSchema.safeParse(stopped.note)
+    if (!parsedNote.success) {
+      blockInvalidNote()
+      return
+    }
     savingRef.current = true
 
     startTransition(async () => {
@@ -105,6 +149,7 @@ export function useStopwatch(
         ...times,
         mode: 'free',
         categoryId: resolveCategoryId(stopped.categoryId, categories),
+        note: parsedNote.data,
       })
       savingRef.current = false
       // Another tab may have started a new session meanwhile: only change
@@ -115,6 +160,12 @@ export function useStopwatch(
 
       if (!result.ok) {
         // The stopped session stays stored, so no time is lost.
+        const noteMessage = result.fieldErrors?.note
+        if (noteMessage) {
+          setServerNoteError(noteMessage)
+          blockInvalidNote()
+          return
+        }
         const categoryGone = Boolean(result.fieldErrors?.categoryId)
         if (categoryGone && isStillStored) {
           dispatchTimer({ type: 'clearCategory' })
@@ -132,6 +183,7 @@ export function useStopwatch(
       }
 
       if (isStillStored) dispatchTimer({ type: 'reset' })
+      setServerNoteError(undefined)
       const message = `Sesión guardada · ${getFocusMinutes(result.data.durationSeconds)} min de foco`
       toast.success(message)
       setAnnouncement(message)
@@ -146,8 +198,19 @@ export function useStopwatch(
     if (getTimerSnapshot().status === 'idle') setIdleCategoryId(nextCategoryId)
   }
 
+  function setNote(nextNote: string) {
+    setServerNoteError(undefined)
+    if (getTimerSnapshot().status === 'idle') {
+      setIdleNote(capDraftNote(nextNote))
+    } else {
+      dispatchTimer({ type: 'setNote', note: nextNote })
+    }
+  }
+
   function start() {
-    dispatchTimer({ type: 'start', at: Date.now(), categoryId })
+    dispatchTimer({ type: 'start', at: Date.now(), categoryId, note: idleNote })
+    // The note now belongs to the session; the next one starts empty.
+    setIdleNote('')
     setAnnouncement('Cronómetro en marcha')
   }
 
@@ -168,6 +231,7 @@ export function useStopwatch(
     const seconds = getElapsedSeconds(stopped, new Date(stopped.endedAt))
     if (shouldDiscardSession(seconds)) {
       dispatchTimer({ type: 'reset' })
+      setServerNoteError(undefined)
       toast.info(SHORT_SESSION_MESSAGE)
       setAnnouncement(SHORT_SESSION_MESSAGE)
       return
@@ -177,6 +241,7 @@ export function useStopwatch(
 
   function discard() {
     dispatchTimer({ type: 'reset' })
+    setServerNoteError(undefined)
     setAnnouncement('Sesión descartada')
   }
 
@@ -185,6 +250,9 @@ export function useStopwatch(
     elapsedSeconds,
     categoryId,
     selectCategory,
+    note,
+    noteError,
+    setNote,
     isSaving,
     announcement,
     start,

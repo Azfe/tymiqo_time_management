@@ -14,6 +14,8 @@ import {
 import { CategorySelect } from '@/components/categories/category-select'
 import { CategorySelectSkeleton } from '@/components/categories/category-select-skeleton'
 import { DiscardSessionDialog } from '@/components/timer/discard-session-dialog'
+import { SessionNoteField } from '@/components/timer/session-note-field'
+import { SessionNoteFieldSkeleton } from '@/components/timer/session-note-field-skeleton'
 import { TimeDisplay } from '@/components/timer/time-display'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -67,11 +69,15 @@ type StopwatchCardProps = {
 }
 
 export function StopwatchCard({ categories }: StopwatchCardProps) {
+  const noteRef = useRef<HTMLTextAreaElement>(null)
   const {
     state,
     elapsedSeconds,
     categoryId,
     selectCategory,
+    note,
+    noteError,
+    setNote,
     isSaving,
     announcement,
     start,
@@ -80,7 +86,10 @@ export function StopwatchCard({ categories }: StopwatchCardProps) {
     stop,
     retrySave,
     discard,
-  } = useStopwatch(categories)
+  } = useStopwatch(categories, {
+    // A save blocked by the note: take the user to the field and its error.
+    onInvalidNote: () => noteRef.current?.focus(),
+  })
   const primaryButtonRef = useRef<HTMLButtonElement>(null)
   const primary = state
     ? primaryAction(state.status, { start, pause, resume })
@@ -140,6 +149,19 @@ export function StopwatchCard({ categories }: StopwatchCardProps) {
           </div>
         ) : (
           <CategorySelectSkeleton />
+        )}
+
+        {state ? (
+          // Unlike the category, the note can change until the session is saved.
+          <SessionNoteField
+            ref={noteRef}
+            value={note}
+            error={noteError}
+            readOnly={isSaving}
+            onChange={setNote}
+          />
+        ) : (
+          <SessionNoteFieldSkeleton />
         )}
 
         {state ? (

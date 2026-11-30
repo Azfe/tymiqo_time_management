@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   IDLE_STOPWATCH,
+  MAX_DRAFT_NOTE_LENGTH,
   getElapsedSeconds,
   getStoppedSessionTimes,
   stopwatchReducer,
@@ -28,6 +29,7 @@ describe('stopwatchReducer', () => {
       status: 'running',
       startedAt: T0,
       categoryId: null,
+      note: '',
       pauses: [],
     })
   })
@@ -42,6 +44,7 @@ describe('stopwatchReducer', () => {
       status: 'running',
       startedAt: T0,
       categoryId: null,
+      note: '',
       pauses: [{ from: at(10 * MINUTE), to: at(15 * MINUTE) }],
     })
   })
@@ -55,6 +58,7 @@ describe('stopwatchReducer', () => {
       status: 'stopped',
       startedAt: T0,
       categoryId: null,
+      note: '',
       pauses: [],
       endedAt: at(30 * MINUTE),
     })
@@ -70,6 +74,7 @@ describe('stopwatchReducer', () => {
       status: 'stopped',
       startedAt: T0,
       categoryId: null,
+      note: '',
       pauses: [],
       endedAt: at(20 * MINUTE),
     })
@@ -122,6 +127,7 @@ describe('stopwatchReducer', () => {
       status: 'stopped',
       startedAt: T0,
       categoryId: CATEGORY,
+      note: '',
       pauses: [{ from: at(10 * MINUTE), to: at(15 * MINUTE) }],
       endedAt: at(20 * MINUTE),
     })
@@ -157,6 +163,89 @@ describe('stopwatchReducer', () => {
     })
   })
 
+  it('starts with the note written before starting', () => {
+    expect(run([{ type: 'start', at: T0, note: 'Tema 3' }])).toEqual({
+      status: 'running',
+      startedAt: T0,
+      categoryId: null,
+      note: 'Tema 3',
+      pauses: [],
+    })
+  })
+
+  it.each<[string, StopwatchEvent[]]>([
+    ['running', [{ type: 'start', at: T0 }]],
+    [
+      'paused',
+      [
+        { type: 'start', at: T0 },
+        { type: 'pause', at: at(MINUTE) },
+      ],
+    ],
+    [
+      'stopped',
+      [
+        { type: 'start', at: T0 },
+        { type: 'stop', at: at(2 * MINUTE) },
+      ],
+    ],
+  ])('edits the note of a %s session and keeps its time', (_n, events) => {
+    const state = run(events)
+    expect(
+      stopwatchReducer(state, { type: 'setNote', note: 'Tema 3' }),
+    ).toEqual({ ...state, note: 'Tema 3' })
+  })
+
+  it('keeps the note through pauses and until it stops', () => {
+    const state = run([
+      { type: 'start', at: T0, note: 'Tema' },
+      { type: 'setNote', note: 'Tema 3' },
+      { type: 'pause', at: at(10 * MINUTE) },
+      { type: 'resume', at: at(15 * MINUTE) },
+      { type: 'stop', at: at(30 * MINUTE) },
+    ])
+    expect(state.status === 'stopped' && state.note).toBe('Tema 3')
+  })
+
+  it('keeps a note longer than 280 characters so its error can be shown', () => {
+    const note = 'a'.repeat(281)
+    const state = run([
+      { type: 'start', at: T0 },
+      { type: 'setNote', note },
+    ])
+    expect(state.status === 'running' && state.note).toBe(note)
+  })
+
+  it('caps a huge note', () => {
+    expect(MAX_DRAFT_NOTE_LENGTH).toBeGreaterThan(280)
+    const huge = 'a'.repeat(MAX_DRAFT_NOTE_LENGTH + 10)
+    const started = run([{ type: 'start', at: T0, note: huge }])
+    const edited = stopwatchReducer(started, { type: 'setNote', note: huge })
+    for (const state of [started, edited]) {
+      expect(state.status === 'running' && state.note.length).toBe(
+        MAX_DRAFT_NOTE_LENGTH,
+      )
+    }
+  })
+
+  it('ignores a note for an idle stopwatch or an unchanged note', () => {
+    expect(
+      stopwatchReducer(IDLE_STOPWATCH, { type: 'setNote', note: 'Tema 3' }),
+    ).toBe(IDLE_STOPWATCH)
+    const state = run([{ type: 'start', at: T0, note: 'Tema 3' }])
+    expect(stopwatchReducer(state, { type: 'setNote', note: 'Tema 3' })).toBe(
+      state,
+    )
+  })
+
+  it('clears the note when reset', () => {
+    const state = run([
+      { type: 'start', at: T0, note: 'Tema 3' },
+      { type: 'reset' },
+    ])
+    expect(state).toEqual(IDLE_STOPWATCH)
+  })
+
   it('ignores clearing the category when there is none', () => {
     const withoutCategory = run([{ type: 'start', at: T0 }])
     expect(stopwatchReducer(withoutCategory, { type: 'clearCategory' })).toBe(
@@ -189,6 +278,7 @@ describe('stopwatchReducer', () => {
       status: 'stopped',
       startedAt: T0,
       categoryId: null,
+      note: '',
       pauses: [{ from: T0, to: T0 }],
       endedAt: T0,
     })
