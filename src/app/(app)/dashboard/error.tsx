@@ -8,7 +8,8 @@ type DashboardErrorProps = {
 }
 
 /**
- * Shown when the dashboard data (the user's categories and settings) cannot be loaded.
+ * Shown when the dashboard data (the user's categories, settings or time
+ * totals) cannot be loaded.
  * A running session is not lost: it stays in `localStorage` and comes back
  * on retry.
  */
