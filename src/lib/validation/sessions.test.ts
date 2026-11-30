@@ -150,6 +150,21 @@ describe('saveSessionSchema', () => {
     expect(result).toEqual(valid)
   })
 
+  it('accepts a missing id', () => {
+    expect(saveSessionSchema.parse(valid).id).toBeUndefined()
+  })
+
+  it('accepts a uuid as id', () => {
+    const id = '0b6f3c2e-1d4a-4f5b-8c9d-0e1f2a3b4c5d'
+    expect(saveSessionSchema.parse({ ...valid, id }).id).toBe(id)
+  })
+
+  it.each(['', 'abc', 42, null])('rejects the id %j', (id) => {
+    expect(fieldErrors({ ...valid, id }).id).toBe(
+      'No hemos podido guardar esta sesión',
+    )
+  })
+
   it('saves a missing or null note as null', () => {
     const withoutNote = {
       startedAt: valid.startedAt,

@@ -1,4 +1,9 @@
 import { z } from 'zod'
+import { isPomodoroActive, type PomodoroState } from '@/lib/time/pomodoro'
+import {
+  isPomodoroConsistent,
+  pomodoroStateSchema,
+} from '@/lib/time/pomodoro-storage'
 import {
   IDLE_STOPWATCH,
   capDraftNote,
@@ -15,8 +20,10 @@ import {
  * still parse).
  *
  * `mode` says which timer owns the single active session. The Pomodoro
- * (E4) adds `{ "version": 1, "mode": "pomodoro", "pomodoro": … }` without
- * changing the stopwatch shape. An idle timer is not stored at all.
+ * (E4) adds `{ "version": 1, "mode": "pomodoro", "pomodoro": … }` (see
+ * `pomodoro-storage.ts`) without changing the stopwatch shape. An idle
+ * timer is not stored at all; a Pomodoro with unsaved focus sessions is
+ * not idle.
  */
 export const TIMER_STORAGE_KEY = 'tymiqo:timer'
 export const TIMER_STORAGE_VERSION = 1
@@ -66,11 +73,28 @@ const stopwatchSchema = z.discriminatedUnion('status', [
   }),
 ])
 
-const storedTimerSchema = z.object({
-  version: z.literal(TIMER_STORAGE_VERSION),
-  mode: z.literal('free'),
-  stopwatch: stopwatchSchema,
-})
+const storedTimerSchema = z.discriminatedUnion('mode', [
+  z.object({
+    version: z.literal(TIMER_STORAGE_VERSION),
+    mode: z.literal('free'),
+    stopwatch: stopwatchSchema,
+  }),
+  z.object({
+    version: z.literal(TIMER_STORAGE_VERSION),
+    mode: z.literal('pomodoro'),
+    pomodoro: pomodoroStateSchema,
+  }),
+])
+
+/** The single active timer: the free stopwatch or the Pomodoro. */
+export type TimerState =
+  | { mode: 'free'; stopwatch: StopwatchState }
+  | { mode: 'pomodoro'; pomodoro: PomodoroState }
+
+export const IDLE_TIMER: TimerState = {
+  mode: 'free',
+  stopwatch: IDLE_STOPWATCH,
+}
 
 type ActiveStopwatch = z.infer<typeof stopwatchSchema>
 
@@ -81,7 +105,7 @@ function lastInstant(state: ActiveStopwatch): number | null {
 }
 
 /** Pauses must be ordered, not overlap and stay between start and end. */
-function isConsistent(state: ActiveStopwatch): boolean {
+function isStopwatchConsistent(state: ActiveStopwatch): boolean {
   let cursor = state.startedAt
   for (const { from, to } of state.pauses) {
     if (from < cursor || to < from) return false
@@ -93,31 +117,41 @@ function isConsistent(state: ActiveStopwatch): boolean {
 
 /**
  * Reads the stored timer. Anything missing, malformed, inconsistent, of
- * another version or of another mode is treated as an idle stopwatch.
+ * another version or of an unknown mode is treated as an idle timer.
  */
-export function parseStoredTimer(raw: string | null): StopwatchState {
-  if (raw === null) return IDLE_STOPWATCH
+export function parseStoredTimer(raw: string | null): TimerState {
+  if (raw === null) return IDLE_TIMER
 
   let json: unknown
   try {
     json = JSON.parse(raw)
   } catch {
-    return IDLE_STOPWATCH
+    return IDLE_TIMER
   }
 
   const result = storedTimerSchema.safeParse(json)
-  if (!result.success || !isConsistent(result.data.stopwatch)) {
-    return IDLE_STOPWATCH
+  if (!result.success) return IDLE_TIMER
+  const stored = result.data
+  if (stored.mode === 'free') {
+    return isStopwatchConsistent(stored.stopwatch)
+      ? { mode: 'free', stopwatch: stored.stopwatch }
+      : IDLE_TIMER
   }
-  return result.data.stopwatch
+  return isPomodoroActive(stored.pomodoro) &&
+    isPomodoroConsistent(stored.pomodoro)
+    ? { mode: 'pomodoro', pomodoro: stored.pomodoro }
+    : IDLE_TIMER
 }
 
-/** Value to store for a state, or `null` when the key should be removed. */
-export function serializeTimer(state: StopwatchState): string | null {
-  if (state.status === 'idle') return null
-  return JSON.stringify({
-    version: TIMER_STORAGE_VERSION,
-    mode: 'free',
-    stopwatch: state,
-  })
+/** True while a timer owns the single active session (business rule 1). */
+export function isTimerActive(timer: TimerState): boolean {
+  return timer.mode === 'free'
+    ? timer.stopwatch.status !== 'idle'
+    : isPomodoroActive(timer.pomodoro)
+}
+
+/** Value to store for a timer, or `null` when the key should be removed. */
+export function serializeTimer(timer: TimerState): string | null {
+  if (!isTimerActive(timer)) return null
+  return JSON.stringify({ version: TIMER_STORAGE_VERSION, ...timer })
 }

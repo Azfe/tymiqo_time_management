@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { formatClock, formatSpokenDuration } from '@/lib/time/format'
+import {
+  formatClock,
+  formatCountdown,
+  formatSpokenDuration,
+} from '@/lib/time/format'
 
 describe('formatClock', () => {
   it.each([
@@ -14,6 +18,22 @@ describe('formatClock', () => {
     [-5, '00:00:00'],
   ])('formats %d s as %s', (seconds, expected) => {
     expect(formatClock(seconds)).toBe(expected)
+  })
+})
+
+describe('formatCountdown', () => {
+  it.each([
+    [0, '00:00'],
+    [59, '00:59'],
+    [25 * 60, '25:00'],
+    [25 * 60 - 1, '24:59'],
+    [59 * 60 + 59, '59:59'],
+    [3600, '1:00:00'],
+    [2 * 3600 - 1, '1:59:59'],
+    [-5, '00:00'],
+    [61.9, '01:01'],
+  ])('formats %s s as %s', (seconds, expected) => {
+    expect(formatCountdown(seconds)).toBe(expected)
   })
 })
 

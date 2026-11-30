@@ -22,6 +22,11 @@ export const sessionNoteSchema = z
 
 export const saveSessionSchema = z
   .object({
+    /**
+     * Optional client-generated id (Pomodoro focus blocks). Saving the same
+     * id twice is idempotent: the second save returns the stored session.
+     */
+    id: z.uuid({ error: 'No hemos podido guardar esta sesión' }).optional(),
     startedAt: z.iso.datetime({ offset: true, error: INVALID_TIMES_MESSAGE }),
     endedAt: z.iso.datetime({ offset: true, error: INVALID_TIMES_MESSAGE }),
     durationSeconds: z

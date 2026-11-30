@@ -17,6 +17,17 @@ export function formatClock(totalSeconds: number): string {
   return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`
 }
 
+/**
+ * Formats a countdown as `MM:SS`, or `H:MM:SS` from one hour up
+ * (e.g. "24:59", "1:59:59").
+ */
+export function formatCountdown(totalSeconds: number): string {
+  const { hours, minutes, seconds } = splitDuration(totalSeconds)
+  return hours > 0
+    ? `${hours}:${pad(minutes)}:${pad(seconds)}`
+    : `${pad(minutes)}:${pad(seconds)}`
+}
+
 function unit(value: number, singular: string, plural: string): string {
   return `${value} ${value === 1 ? singular : plural}`
 }
