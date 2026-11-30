@@ -9,10 +9,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { resolveCategoryId } from '@/lib/categories'
+import { NO_CATEGORY_LABEL, resolveCategoryId } from '@/lib/categories'
 import type { Category } from '@/lib/data/categories'
-
-export const NO_CATEGORY_LABEL = 'Sin categoría'
 
 type CategorySelectProps = {
   categories: Category[]

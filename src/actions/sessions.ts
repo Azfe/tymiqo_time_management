@@ -12,11 +12,13 @@ import { createClient } from '@/lib/supabase/server'
 import { getFieldErrors } from '@/lib/validation/field-errors'
 import {
   saveSessionSchema,
+  sessionIdSchema,
   type SaveSessionInput,
 } from '@/lib/validation/sessions'
 
 const INVALID_SESSION_MESSAGE = 'No hemos podido guardar esta sesión'
 const MISSING_CATEGORY_MESSAGE = 'Esa categoría ya no existe'
+const NOT_FOUND_MESSAGE = 'No hemos encontrado ese elemento'
 const CATEGORY_GONE_CODES = new Set(['23503', '42501'])
 const UNIQUE_VIOLATION_CODE = '23505'
 
@@ -96,4 +98,25 @@ export async function saveSession(
 
   AFFECTED_PATHS.forEach((path) => revalidatePath(path))
   return ok({ id: data.id, durationSeconds: data.duration_seconds })
+}
+
+export async function deleteSession(
+  id: string,
+): Promise<ActionResult<{ id: string }>> {
+  const parsedId = sessionIdSchema.safeParse(id)
+  if (!parsedId.success) return fail(NOT_FOUND_MESSAGE)
+
+  const supabase = await createClient()
+  // RLS hides other users' rows: deleting one affects 0 rows without an error.
+  const { data, error } = await supabase
+    .from('sessions')
+    .delete()
+    .eq('id', parsedId.data)
+    .select('id')
+
+  if (error) return fail(getErrorMessage(error, 'deleteSession'))
+  if (data.length === 0) return fail(NOT_FOUND_MESSAGE)
+
+  AFFECTED_PATHS.forEach((path) => revalidatePath(path))
+  return ok({ id: data[0].id })
 }
