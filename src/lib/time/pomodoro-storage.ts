@@ -45,7 +45,9 @@ const pendingSchema = z.array(
     startedAt: instantSchema,
     endedAt: instantSchema,
     durationSeconds: z.number().int().min(MIN_SESSION_SECONDS),
-    categoryId: z.uuid().nullable(),
+    // A malformed category id becomes "Sin categoría" instead of losing the
+    // whole stored Pomodoro and its focus time.
+    categoryId: z.uuid().nullable().catch(null),
   }),
 )
 

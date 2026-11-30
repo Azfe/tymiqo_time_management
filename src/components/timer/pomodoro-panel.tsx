@@ -13,10 +13,12 @@ import {
 } from 'lucide-react'
 import { CategorySelect } from '@/components/categories/category-select'
 import { CategorySelectSkeleton } from '@/components/categories/category-select-skeleton'
+import { BlockNoticeSettings } from '@/components/timer/block-notice-settings'
 import { DiscardSessionDialog } from '@/components/timer/discard-session-dialog'
 import { TimeDisplay } from '@/components/timer/time-display'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useBlockNotices } from '@/hooks/use-block-notices'
 import { usePomodoro } from '@/hooks/use-pomodoro'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import type { Category } from '@/lib/data/categories'
@@ -92,9 +94,11 @@ type PomodoroPanelProps = {
 /**
  * Pomodoro tab of the timer card (RF-10, RF-13): focus and break blocks
  * with a countdown. Finished focus blocks are saved automatically; the
- * ones that could not be saved stay here until they are.
+ * ones that could not be saved stay here until they are. Each block end
+ * plays a chime and, in a hidden tab, shows a notification (RF-12).
  */
 export function PomodoroPanel({ categories, durations }: PomodoroPanelProps) {
+  const notices = useBlockNotices()
   const {
     state,
     remainingSeconds,
@@ -110,7 +114,7 @@ export function PomodoroPanel({ categories, durations }: PomodoroPanelProps) {
     stop,
     retrySave,
     discardPending,
-  } = usePomodoro(categories, durations)
+  } = usePomodoro(categories, durations, { onPhaseEnd: notices.notify })
   const primaryButtonRef = useRef<HTMLButtonElement>(null)
   const hasBlock = state?.status === 'running' || state?.status === 'paused'
   const isBreak = hasBlock && state.block.phase !== 'focus'
@@ -139,7 +143,7 @@ export function PomodoroPanel({ categories, durations }: PomodoroPanelProps) {
     previousStatus.current = status
   }, [status])
 
-  if (!state) {
+  if (!state || notices.sound === null) {
     return (
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-1">
@@ -151,11 +155,25 @@ export function PomodoroPanel({ categories, durations }: PomodoroPanelProps) {
         <div className="flex gap-3">
           <Skeleton className="bg-foreground/10 h-11 flex-1 rounded-lg motion-reduce:animate-none sm:w-36 sm:flex-none" />
         </div>
+        <div className="border-t pt-4">
+          <Skeleton className="bg-foreground/10 h-11 w-64 max-w-full rounded-lg motion-reduce:animate-none" />
+        </div>
       </div>
     )
   }
 
-  const primary = primaryAction(state, { start, pause, resume })
+  // Clicks on start and resume let the chime play when the block ends.
+  const primary = primaryAction(state, {
+    start: () => {
+      notices.unlockSound()
+      start()
+    },
+    pause,
+    resume: () => {
+      notices.unlockSound()
+      resume()
+    },
+  })
 
   return (
     <div className="flex flex-col gap-6">
@@ -247,6 +265,13 @@ export function PomodoroPanel({ categories, durations }: PomodoroPanelProps) {
           </Button>
         ) : null}
       </div>
+
+      <BlockNoticeSettings
+        sound={notices.sound}
+        setSound={notices.setSound}
+        permission={notices.permission}
+        requestPermission={notices.requestPermission}
+      />
 
       <p aria-live="polite" className="sr-only">
         {announcement}

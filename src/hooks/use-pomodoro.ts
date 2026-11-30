@@ -18,6 +18,7 @@ import {
 } from '@/hooks/timer-store'
 import { useNow } from '@/hooks/use-now'
 import { resolveCategoryId } from '@/lib/categories'
+import { getLastBlockEnd, type BlockEnd } from '@/lib/time/block-end'
 import {
   IDLE_POMODORO,
   getCycleProgress,
@@ -27,7 +28,6 @@ import {
   needsCatchUp,
   type PendingFocusSession,
   type PomodoroDurations,
-  type PomodoroStage,
   type PomodoroState,
 } from '@/lib/time/pomodoro'
 import { getFocusMinutes, shouldDiscardSession } from '@/lib/time/session'
@@ -78,15 +78,14 @@ async function trySaveSession(
   }
 }
 
-/** A block ended on its own (not by a user action). For RF-12 notices. */
-export type PhaseEnd = { from: PomodoroStage; to: PomodoroStage }
-
 type PomodoroOptions = {
   /**
-   * Called in the tab that processes the end of a block (on a tick or when
-   * the tab becomes visible). Hook point for the sound and notification.
+   * Called in the tab that processes the end of a block on its own (on a
+   * tick or when the tab becomes visible), not on user actions, with the
+   * last block that ended. Hook point for the RF-12 sound and notification;
+   * `endedAt` lets the caller skip stale ends (e.g. processed on reload).
    */
-  onPhaseEnd?: (phaseEnd: PhaseEnd) => void
+  onPhaseEnd?: (blockEnd: BlockEnd) => void
 }
 
 export type Pomodoro = {
@@ -156,13 +155,18 @@ export function usePomodoro(
   }
 
   // Blocks that ended (also while the tab was in the background) are
-  // processed at their own `endsAt`, never at the current time.
+  // processed at their own `endsAt`, never at the current time. The stored
+  // state is read right before the tick, so when another tab already
+  // processed the end there is nothing to report here.
+  const reportBlockEnd = useEffectEvent((blockEnd: BlockEnd) => {
+    onPhaseEnd?.(blockEnd)
+  })
   useEffect(() => {
     if (!state || !needsCatchUp(state, now)) return
-    const before = getPomodoroStage(state)
-    const after = getPomodoroStage(dispatchPomodoro({ type: 'tick', at: now }))
-    if (after !== before) onPhaseEnd?.({ from: before, to: after })
-  }, [state, now, onPhaseEnd])
+    const blockEnd = getLastBlockEnd(selectPomodoro(getTimerSnapshot()), now)
+    dispatchPomodoro({ type: 'tick', at: now })
+    if (blockEnd) reportBlockEnd(blockEnd)
+  }, [state, now])
 
   function save(sessions: PendingFocusSession[]) {
     const toSave = sessions.filter(({ id }) => !inFlightRef.current.has(id))

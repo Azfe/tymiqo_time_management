@@ -233,6 +233,23 @@ describe('Pomodoro storage', () => {
     })
   })
 
+  it('keeps a pending session but drops its malformed category', () => {
+    const [session] = idleWithPending.pending
+    const timer = parseStoredTimer(
+      stored({
+        ...idleWithPending,
+        pending: [{ ...session, categoryId: 'study' }],
+      }),
+    )
+    expect(timer).toEqual({
+      mode: 'pomodoro',
+      pomodoro: {
+        ...idleWithPending,
+        pending: [{ ...session, categoryId: null }],
+      },
+    })
+  })
+
   it('drops unknown fields', () => {
     expect(parseStoredTimer(stored({ ...waiting, userId: 'someone' }))).toEqual(
       pomodoro(waiting),
