@@ -1,6 +1,9 @@
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { PageHeader } from '@/components/layout/page-header'
+import { GoalsSettingsCard } from '@/components/settings/goals-settings-card'
+import { GoalsSettingsForm } from '@/components/settings/goals-settings-form'
+import { GoalsSettingsSkeleton } from '@/components/settings/goals-settings-skeleton'
 import { PomodoroSettingsCard } from '@/components/settings/pomodoro-settings-card'
 import { PomodoroSettingsForm } from '@/components/settings/pomodoro-settings-form'
 import { PomodoroSettingsSkeleton } from '@/components/settings/pomodoro-settings-skeleton'
@@ -17,12 +20,24 @@ export default function SettingsPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Ajustes"
-        description="Aquí podrás ajustar tus objetivos, el Pomodoro y tu zona horaria."
+        description="Ajusta tus objetivos y la duración del Pomodoro."
       />
+      <Suspense fallback={<GoalsSettingsSkeleton />}>
+        <GoalsSettings />
+      </Suspense>
       <Suspense fallback={<PomodoroSettingsSkeleton />}>
         <PomodoroSettings />
       </Suspense>
     </div>
+  )
+}
+
+async function GoalsSettings() {
+  const { dailyGoalMinutes, weeklyGoalMinutes } = await getSettings()
+  return (
+    <GoalsSettingsCard>
+      <GoalsSettingsForm goals={{ dailyGoalMinutes, weeklyGoalMinutes }} />
+    </GoalsSettingsCard>
   )
 }
 

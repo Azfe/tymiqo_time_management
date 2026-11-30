@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { getFieldErrors } from '@/lib/validation/field-errors'
 import {
+  GOAL_LIMITS,
   POMODORO_DEFAULTS,
   POMODORO_LIMITS,
+  goalHoursToMinutes,
+  goalMinutesToHours,
+  goalsSchema,
   pomodoroSettingsSchema,
+  type GoalField,
   type PomodoroField,
 } from '@/lib/validation/settings'
 
@@ -99,4 +104,106 @@ describe('pomodoroSettingsSchema', () => {
     })
     expect(result).toEqual(POMODORO_DEFAULTS)
   })
+})
+
+function goalErrors(input: unknown) {
+  const result = goalsSchema.safeParse(input)
+  return result.success ? {} : getFieldErrors(result.error)
+}
+
+describe('goalsSchema', () => {
+  const GOAL_FIELDS: GoalField[] = ['dailyGoalHours', 'weeklyGoalHours']
+
+  describe.each(GOAL_FIELDS)('%s', (field) => {
+    const max = GOAL_LIMITS[field]
+    const other =
+      field === 'dailyGoalHours' ? 'weeklyGoalHours' : 'dailyGoalHours'
+    const withValue = (value: unknown) => ({ [other]: null, [field]: value })
+    const parsed = (value: unknown) =>
+      goalsSchema.parse(withValue(value))[field]
+
+    it.each([0, '0', -1, '-0.5'])('rejects %s (CP-27)', (value) => {
+      expect(goalErrors(withValue(value))[field]).toBe('Debe ser mayor que 0')
+    })
+
+    it.each(['', '   ', null, undefined])('treats %s as no goal', (value) => {
+      expect(parsed(value)).toBeNull()
+    })
+
+    it('accepts half-hour steps as numbers or text', () => {
+      expect(parsed(0.5)).toBe(0.5)
+      expect(parsed('1.5')).toBe(1.5)
+      expect(parsed('2,5')).toBe(2.5)
+      expect(parsed(' 3 ')).toBe(3)
+    })
+
+    it('rejects decimals that are not half hours', () => {
+      expect(goalErrors(withValue('1.25'))[field]).toBe(
+        'Usa tramos de media hora',
+      )
+      expect(goalErrors(withValue(0.1))[field]).toBe('Usa tramos de media hora')
+    })
+
+    it('accepts the maximum and rejects more', () => {
+      expect(parsed(max)).toBe(max)
+      expect(goalErrors(withValue(max + 0.5))[field]).toBe(
+        `Máximo ${max} horas`,
+      )
+    })
+
+    it.each(['abc', '1.2.3', Number.NaN, Number.POSITIVE_INFINITY])(
+      'asks for a number when the value is %s',
+      (value) => {
+        expect(goalErrors(withValue(value))[field]).toBe('Escribe un número')
+      },
+    )
+  })
+
+  it('limits the daily goal to 24 h and the weekly goal to 168 h', () => {
+    expect(GOAL_LIMITS).toEqual({ dailyGoalHours: 24, weeklyGoalHours: 168 })
+  })
+
+  it('accepts both goals empty', () => {
+    expect(
+      goalsSchema.parse({ dailyGoalHours: '', weeklyGoalHours: '' }),
+    ).toEqual({ dailyGoalHours: null, weeklyGoalHours: null })
+  })
+
+  it('parses its own output again (form → action)', () => {
+    const data = goalsSchema.parse({ dailyGoalHours: '3', weeklyGoalHours: '' })
+    expect(goalsSchema.parse(data)).toEqual(data)
+  })
+
+  it('ignores extra fields such as user_id', () => {
+    expect(
+      goalsSchema.parse({
+        dailyGoalHours: 1,
+        weeklyGoalHours: 5,
+        user_id: 'someone-else',
+      }),
+    ).toEqual({ dailyGoalHours: 1, weeklyGoalHours: 5 })
+  })
+})
+
+describe('goal conversions', () => {
+  it('stores hours as minutes and keeps "no goal"', () => {
+    expect(goalHoursToMinutes(0.5)).toBe(30)
+    expect(goalHoursToMinutes(3)).toBe(180)
+    expect(goalHoursToMinutes(168)).toBe(10080)
+    expect(goalHoursToMinutes(null)).toBeNull()
+  })
+
+  it('shows minutes as hours and keeps "no goal"', () => {
+    expect(goalMinutesToHours(180)).toBe(3)
+    expect(goalMinutesToHours(900)).toBe(15)
+    expect(goalMinutesToHours(90)).toBe(1.5)
+    expect(goalMinutesToHours(null)).toBeNull()
+  })
+
+  it.each([0.5, 1, 1.5, 3, 15, 23.5, 24, 167.5, 168])(
+    'round-trips %s h',
+    (hours) => {
+      expect(goalMinutesToHours(goalHoursToMinutes(hours))).toBe(hours)
+    },
+  )
 })

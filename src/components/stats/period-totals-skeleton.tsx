@@ -5,7 +5,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 // tinted foreground token to stay visible (as in PageSkeleton).
 const BLOCK = 'bg-foreground/10'
 
-/** Shape of `PeriodTotals` while the sessions load. */
+/** Shape of `PeriodTotals` (with goal progress) while the sessions load. */
 export function PeriodTotalsSkeleton() {
   return (
     <div className="motion-reduce:[&_*]:animate-none">
@@ -19,6 +19,9 @@ export function PeriodTotalsSkeleton() {
             <div key={item} className="flex flex-col gap-2">
               <Skeleton className={`${BLOCK} h-5 w-20`} />
               <Skeleton className={`${BLOCK} h-8 w-28 sm:h-9`} />
+              <Skeleton className={`${BLOCK} mt-2 h-5 w-full max-w-40`} />
+              <Skeleton className={`${BLOCK} h-2 w-full rounded-full`} />
+              <Skeleton className={`${BLOCK} h-5 w-24`} />
             </div>
           ))}
         </div>

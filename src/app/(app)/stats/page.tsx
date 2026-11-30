@@ -62,7 +62,7 @@ async function StatsContent() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PeriodTotals totals={stats.totals} />
+      <PeriodTotals totals={stats.totals} goals={settings} />
       {hasTime ? (
         <DailyTotalsCard
           days={stats.lastDays}
