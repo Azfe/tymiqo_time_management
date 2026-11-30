@@ -1,0 +1,7 @@
+# Generated or tool-owned files
+src/components/ui/
+src/types/database.ts
+supabase/.temp/
+next-env.d.ts
+package-lock.json
+supabase/config.jsonc
