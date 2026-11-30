@@ -85,7 +85,7 @@ Filled in when each epic is closed (in its pull request) and before delivery. Re
 | CP-08 |            |                            |        |                                                                                                                                     |
 | CP-09 |            |                            |        |                                                                                                                                     |
 | CP-10 | 2026-11-29 | Supabase (RLS script)      | ✅     | E1 scope: B cannot read, edit, delete or reference A's categories/sessions (insert rejected with 42501). Re-check in the UI from E2 |
-| CP-11 |            |                            |        |                                                                                                                                     |
+| CP-11 | 2026-11-29 | Production (www.tymiqo.es) | ✅     | E1 smoke test after merging PR #15: loads in incognito without Vercel login; login and logout work                                  |
 | CP-12 | 2026-11-29 | Vercel preview (feat/auth) | ✅     |                                                                                                                                     |
 | CP-13 | 2026-11-29 | Vercel preview (feat/auth) | ✅     |                                                                                                                                     |
 | CP-14 |            |                            |        |                                                                                                                                     |
