@@ -102,18 +102,18 @@ export type ActionResult<T> =
 
 - Map database and Auth errors to Spanish messages in `src/lib/db-errors.ts`; never show raw Supabase messages:
 
-| Origin | Code | Message |
-| --- | --- | --- |
-| Unique violation | `23505` | Ya tienes una categoría con ese nombre |
-| Foreign key | `23503` | Esa categoría ya no existe |
-| RLS `with check` | `42501` | No tienes permiso para hacer eso |
-| Auth | `user_already_exists`, `email_exists` | Ese email ya está registrado |
-| Auth | `email_address_invalid` | Introduce un email válido |
-| Auth | `invalid_credentials` | Email o contraseña incorrectos |
-| Auth | `weak_password` | La contraseña debe tener al menos 8 caracteres |
-| Auth | `over_email_send_rate_limit`, `over_request_rate_limit`, `email_address_not_authorized` | Demasiados intentos. Espera un momento e inténtalo de nuevo. |
-| Auth | `signup_disabled` | El registro no está disponible ahora mismo. |
-| Anything else | — | Algo no ha ido bien. Inténtalo de nuevo. |
+| Origin           | Code                                                                                    | Message                                                      |
+| ---------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Unique violation | `23505`                                                                                 | Ya tienes una categoría con ese nombre                       |
+| Foreign key      | `23503`                                                                                 | Esa categoría ya no existe                                   |
+| RLS `with check` | `42501`                                                                                 | No tienes permiso para hacer eso                             |
+| Auth             | `user_already_exists`, `email_exists`                                                   | Ese email ya está registrado                                 |
+| Auth             | `email_address_invalid`                                                                 | Introduce un email válido                                    |
+| Auth             | `invalid_credentials`                                                                   | Email o contraseña incorrectos                               |
+| Auth             | `weak_password`                                                                         | La contraseña debe tener al menos 8 caracteres               |
+| Auth             | `over_email_send_rate_limit`, `over_request_rate_limit`, `email_address_not_authorized` | Demasiados intentos. Espera un momento e inténtalo de nuevo. |
+| Auth             | `signup_disabled`                                                                       | El registro no está disponible ahora mismo.                  |
+| Anything else    | —                                                                                       | Algo no ha ido bien. Inténtalo de nuevo.                     |
 
 - `getErrorMessage(error, context)` maps the error and, when there is no mapping, logs it on the server through `reportUnexpectedError(context, error)` (code, status and message only). Always pass the action name as `context` (e.g. `'createCategory'`). Never use `console` anywhere else.
 - **Not found:** with RLS, an `update`/`delete` on a row that does not exist or belongs to another user affects 0 rows without an error. Chain `.select('id')` and, if no row comes back, return `{ ok: false, error: 'No hemos encontrado ese elemento' }`.

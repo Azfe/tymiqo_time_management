@@ -31,14 +31,14 @@ Code (identifiers, comments, tests), database and commits in **English**. User i
 
 ## Commands
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Local dev server |
-| `npm run check` | Lint + typecheck + unit tests. Must pass before any commit |
-| `npm run build` | Production build. Must pass before any commit |
-| `npm run db:types` | Regenerate `src/types/database.ts` from the linked Supabase project |
-| `npx supabase migration new <name>` | New migration in `supabase/migrations/` |
-| `npx supabase db push --remote` | Apply pending migrations to the linked project (the CLI targets a local Docker database without `--remote`) |
+| Command                             | What it does                                                                                                |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                       | Local dev server                                                                                            |
+| `npm run check`                     | Lint + typecheck + unit tests. Must pass before any commit                                                  |
+| `npm run build`                     | Production build. Must pass before any commit                                                               |
+| `npm run db:types`                  | Regenerate `src/types/database.ts` from the linked Supabase project                                         |
+| `npx supabase migration new <name>` | New migration in `supabase/migrations/`                                                                     |
+| `npx supabase db push --remote`     | Apply pending migrations to the linked project (the CLI targets a local Docker database without `--remote`) |
 
 Vercel runs `npm run check && npm run build` on every deploy, so a failing check breaks production.
 
@@ -46,30 +46,30 @@ Vercel runs `npm run check && npm run build` on every deploy, so a failing check
 
 Priority uses MoSCoW: **M**ust, **S**hould, **C**ould.
 
-| ID | Requirement | Acceptance criteria | P |
-| --- | --- | --- | --- |
-| RF-01 | Sign up with email and password | Valid email format and password ≥ 8 chars; clear errors | M |
-| RF-02 | Log in and log out | After login → `/dashboard`; after logout private pages are not reachable | M |
-| RF-03 | Users only see their own data | Private routes redirect to `/login`; no user can read another user's data | M |
-| RF-04 | Create, edit and delete categories (name + colour) | No empty or duplicate names (case-insensitive) per user | M |
-| RF-05 | Assign a category to a session | Optional; deleting a category leaves its sessions as "Sin categoría" | M |
-| RF-06 | Start, pause, resume and stop a stopwatch | Correct time even in background tabs; pauses do not count | M |
-| RF-07 | Save the session when it stops | Saved with start, end, duration, mode and category; < 1 min is discarded with a notice | M |
-| RF-08 | Optional note on a session | Short text (≤ 280 chars) saved with the session | C |
-| RF-09 | Do not lose the running session on reload | After reload the timer continues with the correct time | S |
-| RF-10 | Pomodoro focus/break cycles | Defaults 25 / 5 / 15 min, long break every 4 focus blocks | M |
-| RF-11 | Configure Pomodoro durations | Saved in settings and used in the next cycles | S |
-| RF-12 | Notice when each block ends | Sound and/or browser notification (if allowed) | S |
-| RF-13 | Only focus time counts | Each focus block is saved as a `pomodoro` session; breaks are not saved | M |
-| RF-14 | List my sessions | Newest first, with date, duration, mode and category | M |
-| RF-15 | Filter history by date and category | Filters can be combined | S |
-| RF-16 | Delete a session | Asks for confirmation | S |
-| RF-17 | Total time today and this week | Updates when a session is saved | M |
-| RF-18 | Bar chart of hours per day (last 7 days) | Readable, with an empty state | M |
-| RF-19 | Time split by category | Percentage and hours per category | S |
-| RF-20 | Streak of days meeting the daily goal | Consecutive days with the goal met | C |
-| RF-21 | Daily and/or weekly goal in hours | Positive values, editable in settings | M |
-| RF-22 | Progress towards the goal | Progress bar or ring on the dashboard with % reached | M |
+| ID    | Requirement                                        | Acceptance criteria                                                                    | P   |
+| ----- | -------------------------------------------------- | -------------------------------------------------------------------------------------- | --- |
+| RF-01 | Sign up with email and password                    | Valid email format and password ≥ 8 chars; clear errors                                | M   |
+| RF-02 | Log in and log out                                 | After login → `/dashboard`; after logout private pages are not reachable               | M   |
+| RF-03 | Users only see their own data                      | Private routes redirect to `/login`; no user can read another user's data              | M   |
+| RF-04 | Create, edit and delete categories (name + colour) | No empty or duplicate names (case-insensitive) per user                                | M   |
+| RF-05 | Assign a category to a session                     | Optional; deleting a category leaves its sessions as "Sin categoría"                   | M   |
+| RF-06 | Start, pause, resume and stop a stopwatch          | Correct time even in background tabs; pauses do not count                              | M   |
+| RF-07 | Save the session when it stops                     | Saved with start, end, duration, mode and category; < 1 min is discarded with a notice | M   |
+| RF-08 | Optional note on a session                         | Short text (≤ 280 chars) saved with the session                                        | C   |
+| RF-09 | Do not lose the running session on reload          | After reload the timer continues with the correct time                                 | S   |
+| RF-10 | Pomodoro focus/break cycles                        | Defaults 25 / 5 / 15 min, long break every 4 focus blocks                              | M   |
+| RF-11 | Configure Pomodoro durations                       | Saved in settings and used in the next cycles                                          | S   |
+| RF-12 | Notice when each block ends                        | Sound and/or browser notification (if allowed)                                         | S   |
+| RF-13 | Only focus time counts                             | Each focus block is saved as a `pomodoro` session; breaks are not saved                | M   |
+| RF-14 | List my sessions                                   | Newest first, with date, duration, mode and category                                   | M   |
+| RF-15 | Filter history by date and category                | Filters can be combined                                                                | S   |
+| RF-16 | Delete a session                                   | Asks for confirmation                                                                  | S   |
+| RF-17 | Total time today and this week                     | Updates when a session is saved                                                        | M   |
+| RF-18 | Bar chart of hours per day (last 7 days)           | Readable, with an empty state                                                          | M   |
+| RF-19 | Time split by category                             | Percentage and hours per category                                                      | S   |
+| RF-20 | Streak of days meeting the daily goal              | Consecutive days with the goal met                                                     | C   |
+| RF-21 | Daily and/or weekly goal in hours                  | Positive values, editable in settings                                                  | M   |
+| RF-22 | Progress towards the goal                          | Progress bar or ring on the dashboard with % reached                                   | M   |
 
 Non-functional: RLS on every table · timer computed from timestamps, never by counting `setInterval` ticks · WCAG AA contrast, keyboard navigation, labelled buttons · responsive (mobile, tablet, desktop) · Spanish UI · no console errors in production.
 
@@ -89,17 +89,17 @@ The backlog lives in **GitHub**: one issue per epic, tracked on the [Tymiqo proj
 
 Work epic by epic, in this order. E1 blocks everything with data; E2 and the settings table must exist before E3/E4; E3/E4 block E5–E7. If time runs short, cut in this order: RF-20, RF-08, RF-19, RF-15, RF-12, RF-11, RF-16 + RF-09. Musts are never cut.
 
-| Epic | Issue | Scope | Requirements | Branch |
-| --- | --- | --- | --- | --- |
-| E0. Setup and agents | #2 | Next.js, Supabase schema + RLS, Vercel, agent files | Test requirements | — (done) |
-| E1. Authentication | #3 | Sign up, log in, log out, protected routes | RF-01 – RF-03 | `feat/auth` |
-| E2. Categories | #4 | Category CRUD with colour; delete rule of RF-05 | RF-04, RF-05 | `feat/categories` |
-| E3. Stopwatch | #5 | Start, pause, resume, stop, save, restore on reload; choose the session category | RF-05 (assignment), RF-06 – RF-09 | `feat/stopwatch` |
-| E4. Pomodoro | #6 | Focus/break cycles, settings, notices | RF-10 – RF-13 | `feat/pomodoro` |
-| E5. History | #7 | List, filters, delete | RF-14 – RF-16 | `feat/history` |
-| E6. Statistics | #8 | Totals, 7-day chart, split by category, streak | RF-17 – RF-20 | `feat/stats` |
-| E7. Goals | #9 | Daily/weekly goal and progress | RF-21, RF-22 | `feat/goals` |
-| E8. Quality and delivery | #10 | Final checks, README, incognito review | Test requirements | `chore/delivery` |
+| Epic                     | Issue | Scope                                                                            | Requirements                      | Branch            |
+| ------------------------ | ----- | -------------------------------------------------------------------------------- | --------------------------------- | ----------------- |
+| E0. Setup and agents     | #2    | Next.js, Supabase schema + RLS, Vercel, agent files                              | Test requirements                 | — (done)          |
+| E1. Authentication       | #3    | Sign up, log in, log out, protected routes                                       | RF-01 – RF-03                     | `feat/auth`       |
+| E2. Categories           | #4    | Category CRUD with colour; delete rule of RF-05                                  | RF-04, RF-05                      | `feat/categories` |
+| E3. Stopwatch            | #5    | Start, pause, resume, stop, save, restore on reload; choose the session category | RF-05 (assignment), RF-06 – RF-09 | `feat/stopwatch`  |
+| E4. Pomodoro             | #6    | Focus/break cycles, settings, notices                                            | RF-10 – RF-13                     | `feat/pomodoro`   |
+| E5. History              | #7    | List, filters, delete                                                            | RF-14 – RF-16                     | `feat/history`    |
+| E6. Statistics           | #8    | Totals, 7-day chart, split by category, streak                                   | RF-17 – RF-20                     | `feat/stats`      |
+| E7. Goals                | #9    | Daily/weekly goal and progress                                                   | RF-21, RF-22                      | `feat/goals`      |
+| E8. Quality and delivery | #10   | Final checks, README, incognito review                                           | Test requirements                 | `chore/delivery`  |
 
 ## Workflow
 
