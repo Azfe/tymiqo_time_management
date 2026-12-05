@@ -135,7 +135,7 @@ export function StopwatchPanel({ categories }: StopwatchPanelProps) {
           {categories.length === 0 && state.status === 'idle' ? (
             <Link
               href="/categories"
-              className="text-primary focus-visible:ring-ring/50 inline-flex min-h-11 w-fit items-center rounded-md text-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3"
+              className="text-primary-text focus-visible:ring-ring/50 inline-flex min-h-11 w-fit items-center rounded-md text-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3"
             >
               Crear categoría
             </Link>

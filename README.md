@@ -195,7 +195,7 @@ The backlog is one GitHub issue per epic (E0–E8) on the [project board](https:
 - Statistics are computed in TypeScript over a window of up to one year and 1000 sessions ([ADR-0007](docs/adr/0007-statistics-in-typescript.md)).
 - A session counts on the day it starts, even if it ends after midnight.
 - Browser notifications depend on the browser permission and the operating system settings (for example, Windows "Do not disturb" hides them).
-- No dark mode.
+- The theme (Sistema, Claro or Oscuro, chosen in Ajustes) is stored per browser in `localStorage` and does not follow the user to other devices ([ADR-0020](docs/adr/0020-theme-with-next-themes.md)).
 
 ## License
 

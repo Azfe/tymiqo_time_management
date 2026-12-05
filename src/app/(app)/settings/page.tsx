@@ -7,6 +7,7 @@ import { GoalsSettingsSkeleton } from '@/components/settings/goals-settings-skel
 import { PomodoroSettingsCard } from '@/components/settings/pomodoro-settings-card'
 import { PomodoroSettingsForm } from '@/components/settings/pomodoro-settings-form'
 import { PomodoroSettingsSkeleton } from '@/components/settings/pomodoro-settings-skeleton'
+import { ThemeSettingsCard } from '@/components/settings/theme-settings-card'
 import { getSettings } from '@/lib/data/settings'
 
 export const metadata: Metadata = {
@@ -20,7 +21,7 @@ export default function SettingsPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Ajustes"
-        description="Ajusta tus objetivos y la duración del Pomodoro."
+        description="Ajusta tus objetivos, el Pomodoro y la apariencia."
       />
       <Suspense fallback={<GoalsSettingsSkeleton />}>
         <GoalsSettings />
@@ -28,6 +29,7 @@ export default function SettingsPage() {
       <Suspense fallback={<PomodoroSettingsSkeleton />}>
         <PomodoroSettings />
       </Suspense>
+      <ThemeSettingsCard />
     </div>
   )
 }

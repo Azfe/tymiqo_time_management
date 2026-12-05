@@ -1,6 +1,14 @@
 'use client'
 
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Rectangle,
+  XAxis,
+  YAxis,
+  type BarShapeProps,
+} from 'recharts'
 import {
   ChartContainer,
   ChartTooltip,
@@ -18,9 +26,11 @@ export type DailyChartDatum = {
   /** Tooltip and list label: "Lunes 24" or "Hoy". */
   longLabel: string
   seconds: number
+  isToday: boolean
 }
 
-// No colour here: the bars use the theme token directly.
+// No colour here: the bars use the theme tokens directly (today stands out
+// in the dark theme; both tokens are the primary blue in the light theme).
 const CHART_CONFIG = {
   hours: { label: 'Tiempo' },
 } satisfies ChartConfig
@@ -106,9 +116,18 @@ export function DailyChart({ days, label }: DailyChartProps) {
         />
         <Bar
           dataKey="hours"
-          fill="var(--primary)"
           radius={[4, 4, 0, 0]}
           isAnimationActive={!reducedMotion}
+          shape={(props: BarShapeProps) => (
+            <Rectangle
+              {...props}
+              fill={
+                data[props.index]?.isToday
+                  ? 'var(--chart-bar-today)'
+                  : 'var(--chart-bar)'
+              }
+            />
+          )}
         />
       </BarChart>
     </ChartContainer>

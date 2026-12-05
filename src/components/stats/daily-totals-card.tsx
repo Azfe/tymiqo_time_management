@@ -56,6 +56,7 @@ export function DailyTotalsCard({ days, now, timeZone }: DailyTotalsCardProps) {
     seconds,
     shortLabel: formatWeekdayShort(day, now, timeZone),
     longLabel: formatWeekdayLong(day, now, timeZone),
+    isToday: day === today,
   }))
 
   return (
