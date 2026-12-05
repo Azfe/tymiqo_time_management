@@ -47,7 +47,7 @@ export function GoalProgress({
     return (
       <Link
         href="/settings"
-        className="text-primary focus-visible:ring-ring/50 inline-flex min-h-11 w-fit items-center rounded-md text-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3"
+        className="text-primary-text focus-visible:ring-ring/50 inline-flex min-h-11 w-fit items-center rounded-md text-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3"
       >
         {copy.define}
       </Link>

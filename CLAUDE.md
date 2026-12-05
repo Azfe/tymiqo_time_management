@@ -70,6 +70,7 @@ Priority uses MoSCoW: **M**ust, **S**hould, **C**ould.
 | RF-20 | Streak of days meeting the daily goal              | Consecutive days with the goal met                                                     | C   |
 | RF-21 | Daily and/or weekly goal in hours                  | Positive values, editable in settings                                                  | M   |
 | RF-22 | Progress towards the goal                          | Progress bar or ring on the dashboard with % reached                                   | M   |
+| RF-23 | Light and dark theme                               | "Sistema", "Claro" or "Oscuro" in settings; kept after reload; WCAG AA in both         | C   |
 
 Non-functional: RLS on every table · timer computed from timestamps, never by counting `setInterval` ticks · WCAG AA contrast, keyboard navigation, labelled buttons · responsive (mobile, tablet, desktop) · Spanish UI · no console errors in production.
 
@@ -100,6 +101,7 @@ Work epic by epic, in this order. E1 blocks everything with data; E2 and the set
 | E6. Statistics           | #8    | Totals, 7-day chart, split by category, streak                                   | RF-17 – RF-20                     | `feat/stats`      |
 | E7. Goals                | #9    | Daily/weekly goal and progress                                                   | RF-21, RF-22                      | `feat/goals`      |
 | E8. Quality and delivery | #10   | Final checks, README, incognito review                                           | Test requirements                 | `chore/delivery`  |
+| E9. Dark mode            | #25   | Dark theme from the Figma wireframes, theme selector                             | RF-23                             | `feat/dark-mode`  |
 
 ## Workflow
 

@@ -35,7 +35,7 @@ export default function SignUpPage() {
         ¿Ya tienes cuenta?{' '}
         <Link
           href="/login"
-          className="text-primary focus-visible:ring-ring/50 inline-flex min-h-11 items-center rounded-md font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3"
+          className="text-primary-text focus-visible:ring-ring/50 inline-flex min-h-11 items-center rounded-md font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3"
         >
           Inicia sesión
         </Link>

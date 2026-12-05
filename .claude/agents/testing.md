@@ -66,7 +66,7 @@ Bash is for running checks and reading state (`npm run …`, `git status`, `git 
 - [ ] **G6.3** Success feedback where the requirement implies it (e.g. "Sesión guardada · 25 min de foco").
 - [ ] **G6.4** All user-facing text is in Spanish, short and non-judgemental.
 - [ ] **G6.5** Layout works on mobile and desktop (mobile-first classes, no fixed widths that overflow small screens at 360 px).
-- [ ] **G6.6** Root layout has `lang="es"` and the `Toaster` is fixed to `theme="light"`. Category colours come from the fixed palette; history filters live in the URL `searchParams`.
+- [ ] **G6.6** Root layout has `lang="es"` and `suppressHydrationWarning` on `<html>`; the theme comes from the `next-themes` provider (ADR-0020) and the `Toaster` follows it (no fixed `theme`). Both themes meet WCAG AA, and light tokens are not changed by dark-only work. Category colours come from the fixed palette; history filters live in the URL `searchParams`.
 
 ### G7. Accessibility
 

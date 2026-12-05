@@ -13,7 +13,9 @@ type NavItemProps = NavItemConfig & {
 
 /**
  * The active item is marked with a solid primary surface (>= 3:1 against the
- * card) and a heavier label, so it never relies on text colour alone.
+ * card) and a heavier label, so it never relies on text colour alone. The
+ * dark theme follows its wireframes: a tinted accent surface with light blue
+ * text (5.88:1), plus the same heavier label.
  */
 export function NavItem({ href, label, icon: Icon, variant }: NavItemProps) {
   const pathname = usePathname()
@@ -26,7 +28,7 @@ export function NavItem({ href, label, icon: Icon, variant }: NavItemProps) {
       className={cn(
         'group text-muted-foreground focus-visible:ring-ring/50 rounded-lg font-medium transition-colors outline-none focus-visible:ring-3 motion-reduce:transition-none',
         variant === 'sidebar'
-          ? 'not-aria-[current=page]:hover:bg-muted not-aria-[current=page]:hover:text-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground flex min-h-11 items-center gap-3 px-3 text-sm aria-[current=page]:font-semibold'
+          ? 'not-aria-[current=page]:hover:bg-muted not-aria-[current=page]:hover:text-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground dark:aria-[current=page]:bg-sidebar-accent dark:aria-[current=page]:text-sidebar-accent-foreground flex min-h-11 items-center gap-3 px-3 text-sm aria-[current=page]:font-semibold'
           : 'not-aria-[current=page]:hover:text-foreground aria-[current=page]:text-foreground flex min-h-14 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-[11px] leading-tight aria-[current=page]:font-semibold',
       )}
     >
@@ -34,7 +36,7 @@ export function NavItem({ href, label, icon: Icon, variant }: NavItemProps) {
         className={cn(
           'flex items-center justify-center',
           variant === 'bottom' &&
-            'group-aria-[current=page]:bg-primary group-aria-[current=page]:text-primary-foreground h-7 w-12 rounded-full',
+            'group-aria-[current=page]:bg-primary group-aria-[current=page]:text-primary-foreground dark:group-aria-[current=page]:bg-sidebar-accent dark:group-aria-[current=page]:text-sidebar-accent-foreground h-7 w-12 rounded-full',
         )}
       >
         <Icon aria-hidden="true" className="size-5" />

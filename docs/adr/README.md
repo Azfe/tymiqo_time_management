@@ -25,6 +25,7 @@ Each file records one significant decision: its context, the decision, its conse
 | [0017](0017-no-react-component-tests.md)             | Unit tests on the pure core, no component tests              | Accepted | 2026-11-28 |
 | [0018](0018-proxy-and-layout-auth-check.md)          | Route protection in `proxy.ts` plus a layout check           | Accepted | 2026-11-28 |
 | [0019](0019-idempotent-pomodoro-saves.md)            | Idempotent Pomodoro saves with a client-generated session id | Accepted | 2026-11-30 |
+| [0020](0020-theme-with-next-themes.md)               | Light and dark theme with next-themes, stored per browser    | Accepted | 2026-12-05 |
 
 ## Adding a decision
 

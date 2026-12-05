@@ -178,7 +178,7 @@ export function PomodoroPanel({ categories, durations }: PomodoroPanelProps) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <p className="text-primary text-sm font-medium">
+        <p className="text-primary-text text-sm font-medium">
           {stageLabel(state)}
           {state.status === 'paused' ? ' · En pausa' : null}
         </p>
