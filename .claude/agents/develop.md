@@ -169,7 +169,8 @@ export type ActionResult<T> =
 - Colours only through theme tokens (`bg-primary`, `text-muted-foreground`, `ring`…), never hard-coded hex values in components. Category colours are the only exception (they come from the data).
 - `#4788F5` (`--ring`) is for icons, focus rings, progress and charts, never for text on white (fails AA). Text and buttons use `--primary` (`#2F6FE0`).
 - Mobile first; sidebar from `md`, bottom bar on mobile (`aria-label="Navegación principal"`, active item with `aria-current="page"`). Test at 360, 768 and 1280 px; touch targets ≥ 44 × 44 px.
-- Root `layout.tsx`: `lang="es"`, Tymiqo metadata and `<Toaster theme="light" />` (no dark mode in the MVP; the shadcn `sonner.tsx` would otherwise follow the system theme).
+- Root `layout.tsx`: `lang="es"`, `suppressHydrationWarning` on `<html>`, Tymiqo metadata, the `next-themes` provider and `<Toaster />`, which follows the active theme (RF-23, ADR-0020).
+- Light and dark themes (RF-23): colours only through the tokens in `globals.css` (`:root` and `.dark`), never hard-coded; check contrast in both themes. Text links use `text-primary-text`, not `text-primary`.
 - Category colours: a fixed palette of 8 accessible colours defined once (e.g. `CATEGORY_COLORS` in `src/lib/validation/categories.ts`) and used by both the schema and the picker (radio group with an `aria-label` per colour). No free colour picker.
 - History filters (from, to, category) live in the URL `searchParams`; the page reads them on the server. Pagination of 20 sessions.
 - Charts also show their data as text or a list (never colour only). Respect `prefers-reduced-motion`.
